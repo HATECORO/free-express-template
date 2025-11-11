@@ -1,0 +1,40 @@
+<div style="height: 100vh;">
+	this is body ok
+</div>
+
+<div class="language-switcher">
+  <form action="/switch-lang" method="post" style="display: inline-block;">
+    <input type="hidden" name="lang" value="{{#if isEnglish}}zh{{else}}en{{/if}}">
+    <button type="submit" class="lang-btn">
+      {{#if isEnglish}}
+        切换到中文
+      {{else}}
+        Switch to English
+      {{/if}}
+    </button>
+  </form>
+</div>
+
+<style>
+  .language-switcher {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+  }
+
+  .lang-btn {
+    padding: 8px 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+  }
+
+  .lang-btn:hover {
+    background-color: #45a049;
+  }
+</style>

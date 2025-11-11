@@ -1,0 +1,16 @@
+$mainColor: red;
+$fontSize: 16px;
+
+$breakpoints: (
+  small: 576px,
+  medium: 768px,
+  large: 992px,
+  xl: 1200px,
+);
+
+@mixin breakpoint($size) {
+  $point: map-get($breakpoints, $size);
+  @media (min-width: $point) {
+    @content;
+  }
+}

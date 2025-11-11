@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "@utils/*": ["./utils/*"],
+      "@middleware/*": ["./middleware/*"],
+      "@modules/*": ["./modules/*"],
+      "@models/*": ["./models/*"],
+      "@DBhelper/*": ["./DBhelper/*"],
+      "@Controller/*": ["./Controller/*"],
+      "@routes/*": ["./routes/*"],
+      "@views/*": ["./views/*"],
+      "@public/*": ["./public/*"],
+      "@lang/*": ["./lang/*"],
+      "@logs/*": ["./logs/*"]
+    },
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "checkJs": false
+  },
+  "include": [
+    "**/*.js",
+    "**/*.json"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/node_modules/*",
+    "dist",
+    "build",
+    ".git",
+    "logs"
+  ]
+} 

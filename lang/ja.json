@@ -1,0 +1,65 @@
+{
+  "header": {
+    "welcome_back": "おかえりなさい、{name}さん",
+    "skip_to_main": "メインコンテンツにスキップ"
+  },
+  "footer": {
+    "title": "フッター開始",
+    "brands": "人気ブランド",
+    "navigate": "ナビゲーション",
+    "info": "情報",
+    "categories": "カテゴリー",
+    "call_us": "{phone_number}にお電話ください",
+    "powered_by": "提供："
+  },
+  "home": {
+    "heading": "ホーム"
+  },
+  "api": {
+    "common": {
+      "success": "成功",
+      "error": "エラー",
+      "not_found": "見つかりません",
+      "system_busy": "システムがビジー状態です",
+      "params_required": "パラメータが必要です",
+      "invalid_params": "無効なパラメータ",
+      "unauthorized": "権限がありません",
+      "forbidden": "アクセスが禁止されています",
+      "email_required": "メールアドレスが必要です"
+    },
+    "shopify": {
+      "tracking_not_found": "追跡情報が見つかりません",
+      "order_not_found": "注文情報が見つかりません",
+      "store_not_found": "ストアが見つかりません",
+      "email_mismatch": "メールアドレスが注文と一致しません"
+    }
+  },
+  "lottery": {
+    "store_not_found": "ストアが見つかりません",
+    "invalid_email": "正しいメールアドレスを入力してください",
+    "invalid_fix_email": "正しいメールアドレスを入力してください",
+    "congratulations": "おめでとうございます！当選しました！",
+    "thanks_for_participation": "ご参加ありがとうございました",
+    "draw_success": "抽選成功",
+    "draw_failed": "抽選失敗",
+    "already_participated": "すでに抽選に参加済みです",
+    "max_attempts_reached": "このメールアドレスでは既に参加済みです",
+    "subscription_success": "メール購読成功",
+    "subscription_failed": "メール購読失敗",
+    "no_win_record": "当選記録が見つかりません",
+    "no_win_records": "当選記録が見つかりません",
+    "no_unclaimed_win_record": "未受領の当選記録が見つかりません",
+    "prize_not_found": "賞品が見つかりません",
+    "prize_not_gift_card": "この賞品はギフトカードではありません",
+    "invalid_prize_value": "ギフトカードの金額が無効です",
+    "gift_card_create_failed": "ギフトカードの作成に失敗しました",
+    "prize_claimed_success": "ギフトカードの発行に成功しました",
+    "prize_already_claimed": "この賞品は既に受領済みです",
+    "activity_required": "アクティビティパラメータが必要です",
+    "no_prizes_for_activity": "このアクティビティに利用可能な賞品がありません",
+    "x_token_required": "X-TOKENが必要です",
+    "all_prizes_out_of_stock": "すべての賞品が在庫切れです",
+    "insufficient_bonus_points": "ボーナスポイントが不足しています",
+    "bonus_points_deduct_failed": "ボーナスポイントの減算に失敗しました"
+  }
+} 

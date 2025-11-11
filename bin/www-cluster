@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+
+const app = require('../app');
+const http = require('http');
+const cluster = require('cluster');
+const numCPUs = require('os').cpus().length;
+const fs = require('fs');
+const path = require('path');
+const cron = require('node-cron');
+
+if (cluster.isMaster) {
+  console.log(`主进程 ${process.pid} 正在运行`);
+
+  // 启动工作进程
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+
+  // 监听工作进程退出事件
+  cluster.on('exit', (worker, code, signal) => {
+    console.log(`工作进程 ${worker.process.pid} 已退出`);
+    // 重新启动工作进程
+    cluster.fork();
+  });
+
+  // 每个月清空日志的定时任务
+  const logDirectory = path.join(__dirname, '../logs');
+  cron.schedule('0 0 1 * *', () => {
+    fs.writeFileSync(path.join(logDirectory, 'access.log'), '');
+    fs.writeFileSync(path.join(logDirectory, 'error.log'), '');
+  });
+} else {
+  console.log(`工作进程 ${process.pid} 已启动`);
+  
+  // 获取端口并设置
+  const port = normalizePort(process.env.PORT || '3000');
+  app.set('port', port);
+
+  // 创建 HTTP 服务器
+  const server = http.createServer(app);
+
+  // 监听指定端口
+  server.listen(port);
+  server.on('error', onError);
+
+  // 端口标准化函数
+  function normalizePort(val) {
+    const port = parseInt(val, 10);
+    if (isNaN(port)) return val;
+    if (port >= 0) return port;
+    return false;
+  }
+
+  // 错误事件处理函数
+  function onError(error) {
+    if (error.syscall !== 'listen') throw error;
+    const bind = typeof port === 'string' ? 'Pipe ' + port : 'Port ' + port;
+
+    switch (error.code) {
+      case 'EACCES':
+        console.error(bind + ' 需要提升权限');
+        process.exit(1);
+        break;
+      case 'EADDRINUSE':
+        console.error(bind + ' 已被占用');
+        process.exit(1);
+        break;
+      default:
+        throw error;
+    }
+  }
+
+
+
+  // 优雅退出
+  process.on('SIGTERM', async () => {
+    console.info('SIGTERM 信号收到，关闭 HTTP 服务器');
+    server.close(async () => {
+      console.log('HTTP 服务器已关闭');
+      
+      // 关闭所有数据库连接
+      try {
+        const dbManager = require('../DBhelper/dbManager');
+        await dbManager.closeAllConnections();
+        console.log('所有数据库连接已关闭');
+      } catch (error) {
+        console.error('关闭数据库连接时出错:', error);
+      }
+      
+      process.exit(0);
+    });
+  });
+}

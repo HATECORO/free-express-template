@@ -1,0 +1,6 @@
+{
+    "ext": "js,hbs,scss",
+    "watch": ["./"],
+    "ignore": ["./node_modules"],
+    "exec": "node --env-file=.env.development ./bin/www"
+  }
