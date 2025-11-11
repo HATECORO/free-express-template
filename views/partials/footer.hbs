@@ -1,3 +1,148 @@
-<div style="text-align: center;">
-    this is footer
-</div>
+<footer class="main-footer">
+  <div class="footer-container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3 class="footer-title">AI SCORE</h3>
+        <p class="footer-description">
+          {{#if isEnglish}}
+            Measure your brand's visibility across major AI platforms
+          {{else}}
+            检测您的品牌在各大AI平台中的收录情况
+          {{/if}}
+        </p>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">
+          {{#if isEnglish}}Resources{{else}}资源{{/if}}
+        </h4>
+        <ul class="footer-links">
+          <li><a href="/docs">{{#if isEnglish}}Documentation{{else}}文档{{/if}}</a></li>
+          <li><a href="/api">{{#if isEnglish}}API{{else}}API接口{{/if}}</a></li>
+          <li><a href="/about">{{#if isEnglish}}About{{else}}关于{{/if}}</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">
+          {{#if isEnglish}}Platforms{{else}}平台{{/if}}
+        </h4>
+        <ul class="footer-links">
+          <li>ChatGPT</li>
+          <li>Claude</li>
+          <li>Gemini</li>
+          <li>Perplexity</li>
+          <li>Copilot</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p class="footer-copyright">
+        © <span id="currentYear"></span> AI SCORE. {{#if isEnglish}}All rights reserved.{{else}}保留所有权利。{{/if}}
+      </p>
+    </div>
+    <script>
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+  </div>
+</footer>
+
+<style>
+  .main-footer {
+    background: #1a1a1a;
+    color: #e5e7eb;
+    padding: 60px 20px 24px;
+    margin-top: 80px;
+  }
+
+  .footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-description {
+    font-size: 0.875rem;
+    color: #9ca3af;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .footer-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 16px;
+  }
+
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-links li {
+    margin-bottom: 12px;
+  }
+
+  .footer-links a {
+    color: #9ca3af;
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: #667eea;
+  }
+
+  .footer-links li:not(:has(a)) {
+    color: #9ca3af;
+    font-size: 0.875rem;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid #374151;
+    padding-top: 24px;
+    text-align: center;
+  }
+
+  .footer-copyright {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .main-footer {
+      padding: 40px 16px 20px;
+    }
+
+    .footer-content {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

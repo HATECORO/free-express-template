@@ -1,4 +1,126 @@
-<div style="text-align: center;">
-   <h1>{{lang 'header.welcome_back' name='rewr'}}</h1> 
-    <p>{{lang 'header.skip_to_main'}}</p>
-</div>
+<header class="main-header">
+  <div class="header-container">
+    <div class="logo-section">
+      <a href="/" class="logo-link">
+        <span class="logo-icon">📊</span>
+        <span class="logo-text">AI SCORE</span>
+      </a>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-link active">
+        {{#if isEnglish}}Home{{else}}首页{{/if}}
+      </a>
+      <a href="/docs" class="nav-link">
+        {{#if isEnglish}}Docs{{else}}文档{{/if}}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .main-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo-section {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #1a1a1a;
+    transition: opacity 0.2s;
+  }
+
+  .logo-link:hover {
+    opacity: 0.8;
+  }
+
+  .logo-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .nav-link {
+    color: #6b7280;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-link:hover {
+    color: #667eea;
+  }
+
+  .nav-link.active {
+    color: #667eea;
+  }
+
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .header-container {
+      padding: 12px 16px;
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+    }
+
+    .header-nav {
+      gap: 20px;
+    }
+
+    .nav-link {
+      font-size: 0.875rem;
+    }
+  }
+</style>

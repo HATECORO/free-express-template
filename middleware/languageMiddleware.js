@@ -66,8 +66,12 @@ function languageMiddleware(req, res, next) {
   // 默认使用英语
   let currentLang = 'en';
   
-  // 只检查URL查询参数中是否明确指定了语言
-  if (req.query.lang && languages[req.query.lang]) {
+  // 优先检查cookie中的语言设置
+  if (req.cookies && req.cookies.lang && languages[req.cookies.lang]) {
+    currentLang = req.cookies.lang;
+  }
+  // 其次检查URL查询参数中是否明确指定了语言
+  else if (req.query.lang && languages[req.query.lang]) {
     currentLang = req.query.lang;
   }
   
