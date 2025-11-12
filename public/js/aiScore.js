@@ -39,7 +39,35 @@ export default class AIScore {
         totalMentions: 'Total Mentions',
         platformsIndexed: 'Platforms Indexed',
         averageScore: 'Average Score',
-        coverageRate: 'Coverage Rate'
+        coverageRate: 'Coverage Rate',
+        visibility: 'Visibility',
+        customerEngagement: 'Customer Engagement',
+        contentQuality: 'Content Quality',
+        trustworthiness: 'Trustworthiness',
+        geographicReach: 'Geographic Reach',
+        monthlySearchVolume: 'Monthly Search Volume',
+        seoScore: 'SEO Score',
+        websiteTraffic: 'Website Traffic',
+        socialMediaFollowers: 'Social Media Followers',
+        reviewCount: 'Review Count',
+        averageRating: 'Average Rating',
+        responseRate: 'Response Rate',
+        engagementScore: 'Engagement Score',
+        contentVolume: 'Content Volume',
+        contentTypes: 'Content Types',
+        updateFrequency: 'Update Frequency',
+        qualityScore: 'Quality Score',
+        seoOptimization: 'SEO Optimization',
+        certifications: 'Certifications',
+        awards: 'Awards',
+        yearsInBusiness: 'Years in Business',
+        trustScore: 'Trust Score',
+        verificationStatus: 'Verification Status',
+        domesticMarkets: 'Domestic Markets',
+        internationalMarkets: 'International Markets',
+        crossBorderEcommerce: 'Cross-border E-commerce',
+        marketCoverage: 'Market Coverage',
+        distributionChannels: 'Distribution Channels'
       },
       zh: {
         analyze: '分析',
@@ -73,7 +101,35 @@ export default class AIScore {
         totalMentions: '总提及次数',
         platformsIndexed: '已收录平台',
         averageScore: '平均分数',
-        coverageRate: '覆盖率'
+        coverageRate: '覆盖率',
+        visibility: '在线可见度',
+        customerEngagement: '用户参与度',
+        contentQuality: '内容质量',
+        trustworthiness: '信任度',
+        geographicReach: '地理覆盖度',
+        monthlySearchVolume: '月搜索量',
+        seoScore: 'SEO评分',
+        websiteTraffic: '网站访问量',
+        socialMediaFollowers: '社交媒体粉丝数',
+        reviewCount: '评论总数',
+        averageRating: '平均评分',
+        responseRate: '回复率',
+        engagementScore: '参与度评分',
+        contentVolume: '内容发布量',
+        contentTypes: '内容类型',
+        updateFrequency: '更新频率',
+        qualityScore: '质量评分',
+        seoOptimization: 'SEO优化度',
+        certifications: '认证数量',
+        awards: '获奖数量',
+        yearsInBusiness: '成立年限',
+        trustScore: '信任度评分',
+        verificationStatus: '验证状态',
+        domesticMarkets: '国内市场',
+        internationalMarkets: '国际市场',
+        crossBorderEcommerce: '跨境电商',
+        marketCoverage: '市场覆盖率',
+        distributionChannels: '分销渠道'
       }
     };
     
@@ -123,10 +179,18 @@ export default class AIScore {
         // 调用真实API
         const data = await this.analyzeBrand(brandName);
         
+        // 调试：打印返回的数据结构
+        console.log('API返回的数据:', data);
+        console.log('customerEngagement:', data.customerEngagement);
+        console.log('contentQuality:', data.contentQuality);
+        console.log('trustworthiness:', data.trustworthiness);
+        console.log('geographicReach:', data.geographicReach);
+        
         // 渲染结果
         this.renderOverallScore(data);
         this.renderBrandInfo(data);
         this.renderCharts(data);
+        this.renderDimensionCharts(data);
         this.renderMetrics(data);
         this.hideLoading();
       } catch (error) {
@@ -292,7 +356,7 @@ export default class AIScore {
     const content = document.getElementById('brandInfoContent');
     if (!content) return;
     
-    if (!data.brandInfo && !data.visibility) {
+    if (!data.brandInfo && !data.visibility && !data.customerEngagement && !data.contentQuality && !data.trustworthiness && !data.geographicReach) {
       content.style.display = 'none';
       return;
     }
@@ -301,6 +365,7 @@ export default class AIScore {
     
     let html = `<h3 class="section-title">${this.t.brandInfo}</h3>`;
     
+    // 品牌基本信息
     if (data.brandInfo) {
       html += `
         <div class="info-group">
@@ -317,6 +382,91 @@ export default class AIScore {
             <span class="info-label">${this.t.description}:</span>
             <span class="info-value">${data.brandInfo.description || 'N/A'}</span>
           </div>
+        </div>
+      `;
+    }
+    
+    // 在线可见度 (Visibility)
+    if (data.visibility && data.visibility.data) {
+      const v = data.visibility;
+      const vData = v.data;
+      html += `
+        <div class="info-group">
+          <h4 class="info-group-title">${this.t.visibility}</h4>
+          ${vData.monthlySearchVolume ? `<div class="info-item"><span class="info-label">${this.t.monthlySearchVolume}:</span><span class="info-value">${vData.monthlySearchVolume}</span></div>` : ''}
+          ${vData.seoScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.seoScore}:</span><span class="info-value">${vData.seoScore}/100</span></div>` : ''}
+          ${vData.websiteTraffic ? `<div class="info-item"><span class="info-label">${this.t.websiteTraffic}:</span><span class="info-value">${vData.websiteTraffic}</span></div>` : ''}
+          ${vData.socialMediaFollowers ? `<div class="info-item"><span class="info-label">${this.t.socialMediaFollowers}:</span><span class="info-value">${vData.socialMediaFollowers}</span></div>` : ''}
+        </div>
+      `;
+    }
+    
+    // 用户参与度 (Customer Engagement)
+    if (data.customerEngagement && data.customerEngagement.data) {
+      const ce = data.customerEngagement;
+      const ceData = ce.data;
+      html += `
+        <div class="info-group">
+          <h4 class="info-group-title">${this.t.customerEngagement}</h4>
+          ${ce.engagementScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.engagementScore}:</span><span class="info-value">${ce.engagementScore}/10</span></div>` : ''}
+          ${ceData.totalReviews ? `<div class="info-item"><span class="info-label">${this.t.reviewCount}:</span><span class="info-value">${ceData.totalReviews}</span></div>` : ''}
+          ${ce.averageRating ? `<div class="info-item"><span class="info-label">${this.t.averageRating}:</span><span class="info-value">${ce.averageRating}</span></div>` : ''}
+          ${ce.responseRate ? `<div class="info-item"><span class="info-label">${this.t.responseRate}:</span><span class="info-value">${ce.responseRate}</span></div>` : ''}
+          ${ceData.positiveRate ? `<div class="info-item"><span class="info-label">好评率:</span><span class="info-value">${ceData.positiveRate}</span></div>` : ''}
+          ${ceData.responseTime ? `<div class="info-item"><span class="info-label">平均回复时间:</span><span class="info-value">${ceData.responseTime}</span></div>` : ''}
+        </div>
+      `;
+    }
+    
+    // 内容质量 (Content Quality)
+    if (data.contentQuality && data.contentQuality.data) {
+      const cq = data.contentQuality;
+      const cqData = cq.data;
+      html += `
+        <div class="info-group">
+          <h4 class="info-group-title">${this.t.contentQuality}</h4>
+          ${cq.score !== undefined ? `<div class="info-item"><span class="info-label">质量评分:</span><span class="info-value">${cq.score}/10</span></div>` : ''}
+          ${cqData.contentVolume ? `<div class="info-item"><span class="info-label">${this.t.contentVolume}:</span><span class="info-value">${cqData.contentVolume}</span></div>` : ''}
+          ${cqData.contentTypes ? `<div class="info-item"><span class="info-label">${this.t.contentTypes}:</span><span class="info-value">${cqData.contentTypes}</span></div>` : ''}
+          ${cqData.updateFrequency ? `<div class="info-item"><span class="info-label">${this.t.updateFrequency}:</span><span class="info-value">${cqData.updateFrequency}</span></div>` : ''}
+          ${cqData.qualityScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.qualityScore}:</span><span class="info-value">${cqData.qualityScore}/100</span></div>` : ''}
+          ${cqData.seoOptimization !== undefined ? `<div class="info-item"><span class="info-label">${this.t.seoOptimization}:</span><span class="info-value">${cqData.seoOptimization}/100</span></div>` : ''}
+        </div>
+      `;
+    }
+    
+    // 信任度 (Trustworthiness)
+    if (data.trustworthiness && data.trustworthiness.data) {
+      const tw = data.trustworthiness;
+      const twData = tw.data;
+      html += `
+        <div class="info-group">
+          <h4 class="info-group-title">${this.t.trustworthiness}</h4>
+          ${tw.score !== undefined ? `<div class="info-item"><span class="info-label">信任度评分:</span><span class="info-value">${tw.score}/10</span></div>` : ''}
+          ${tw.certifications !== undefined ? `<div class="info-item"><span class="info-label">${this.t.certifications}:</span><span class="info-value">${tw.certifications}项</span></div>` : ''}
+          ${tw.awards !== undefined ? `<div class="info-item"><span class="info-label">${this.t.awards}:</span><span class="info-value">${tw.awards}个</span></div>` : ''}
+          ${twData.certificationList ? `<div class="info-item full-width"><span class="info-label">认证列表:</span><span class="info-value">${twData.certificationList}</span></div>` : ''}
+          ${twData.yearsInBusiness ? `<div class="info-item"><span class="info-label">${this.t.yearsInBusiness}:</span><span class="info-value">${twData.yearsInBusiness}</span></div>` : ''}
+          ${twData.trustScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.trustScore}:</span><span class="info-value">${twData.trustScore}/100</span></div>` : ''}
+          ${twData.verificationStatus ? `<div class="info-item"><span class="info-label">${this.t.verificationStatus}:</span><span class="info-value">${twData.verificationStatus}</span></div>` : ''}
+        </div>
+      `;
+    }
+    
+    // 地理覆盖度 (Geographic Reach)
+    if (data.geographicReach && data.geographicReach.data) {
+      const gr = data.geographicReach;
+      const grData = gr.data;
+      html += `
+        <div class="info-group">
+          <h4 class="info-group-title">${this.t.geographicReach}</h4>
+          ${gr.domesticScore !== undefined ? `<div class="info-item"><span class="info-label">国内市场评分:</span><span class="info-value">${gr.domesticScore}/10</span></div>` : ''}
+          ${gr.internationalScore !== undefined ? `<div class="info-item"><span class="info-label">国际市场评分:</span><span class="info-value">${gr.internationalScore}/10</span></div>` : ''}
+          ${grData.domesticMarkets ? `<div class="info-item"><span class="info-label">${this.t.domesticMarkets}:</span><span class="info-value">${grData.domesticMarkets}</span></div>` : ''}
+          ${grData.internationalMarkets ? `<div class="info-item"><span class="info-label">${this.t.internationalMarkets}:</span><span class="info-value">${grData.internationalMarkets}</span></div>` : ''}
+          ${grData.crossBorderEcommerce !== undefined ? `<div class="info-item"><span class="info-label">${this.t.crossBorderEcommerce}:</span><span class="info-value">${grData.crossBorderEcommerce}/100</span></div>` : ''}
+          ${grData.marketCoverage ? `<div class="info-item"><span class="info-label">${this.t.marketCoverage}:</span><span class="info-value">${grData.marketCoverage}</span></div>` : ''}
+          ${grData.distributionChannels ? `<div class="info-item"><span class="info-label">${this.t.distributionChannels}:</span><span class="info-value">${grData.distributionChannels}</span></div>` : ''}
         </div>
       `;
     }
@@ -856,6 +1006,216 @@ export default class AIScore {
     
     radarHtml += '</div>';
     radarContainer.innerHTML = radarHtml;
+  }
+
+  // 渲染新维度图表
+  renderDimensionCharts(data) {
+    const container = document.getElementById('dimensionChartsContainer');
+    if (!container) return;
+
+    // 检查是否有新维度数据
+    const hasData = data.customerEngagement || data.contentQuality || 
+                    data.trustworthiness || data.geographicReach;
+    
+    if (!hasData) {
+      container.style.display = 'none';
+      return;
+    }
+
+    container.style.display = 'block';
+
+    // 渲染用户参与度图表
+    this.renderCustomerEngagementChart(data.customerEngagement);
+    
+    // 渲染内容质量图表
+    this.renderContentQualityChart(data.contentQuality);
+    
+    // 渲染信任度图表
+    this.renderTrustworthinessChart(data.trustworthiness);
+    
+    // 渲染地理覆盖度图表
+    this.renderGeographicReachChart(data.geographicReach);
+  }
+
+  // 渲染用户参与度图表（柱状图）
+  renderCustomerEngagementChart(data) {
+    const container = document.getElementById('customerEngagementChart');
+    if (!container || !data) {
+      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
+      return;
+    }
+
+    // 解析平均评分（如 "4.5/5.0" -> 4.5）
+    let avgRating = 0;
+    if (data.averageRating) {
+      const ratingMatch = data.averageRating.toString().match(/(\d+\.?\d*)/);
+      if (ratingMatch) {
+        avgRating = parseFloat(ratingMatch[1]);
+      }
+    }
+
+    const metrics = [
+      { label: this.isEnglish ? 'Engagement Score' : '参与度评分', value: data.engagementScore || data.rating || 0, max: 10, color: '#667eea' },
+      { label: this.isEnglish ? 'Average Rating' : '平均评分', value: avgRating, max: 5, color: '#10a37f' },
+      { label: this.isEnglish ? 'Response Rate' : '回复率', value: parseFloat(data.responseRate) || 0, max: 100, color: '#d97757' },
+      { label: this.isEnglish ? 'Positive Rate' : '好评率', value: parseFloat(data.data?.positiveRate) || 0, max: 100, color: '#f59e0b' }
+    ];
+
+    let html = '<div class="dimension-bar-chart">';
+    metrics.forEach(metric => {
+      if (metric.value > 0) {
+        const percentage = (metric.value / metric.max) * 100;
+        html += `
+          <div class="dimension-bar-item">
+            <div class="dimension-bar-label">${metric.label}</div>
+            <div class="dimension-bar-wrapper">
+              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
+                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '%' : metric.max === 5 ? '/5.0' : '/10'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    // 添加动画
+    setTimeout(() => {
+      const bars = container.querySelectorAll('.dimension-bar-fill');
+      bars.forEach(bar => {
+        const percentage = bar.getAttribute('data-percentage');
+        bar.style.width = percentage + '%';
+      });
+    }, 100);
+  }
+
+  // 渲染内容质量图表
+  renderContentQualityChart(data) {
+    const container = document.getElementById('contentQualityChart');
+    if (!container || !data) {
+      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
+      return;
+    }
+
+    const metrics = [
+      { label: this.isEnglish ? 'Quality Score' : '质量评分', value: data.score || 0, max: 10, color: '#667eea' },
+      { label: this.isEnglish ? 'Diversity' : '多样性', value: data.diversity || 0, max: 10, color: '#10a37f' },
+      { label: this.isEnglish ? 'Freshness' : '新鲜度', value: data.freshness || 0, max: 10, color: '#d97757' },
+      { label: this.isEnglish ? 'SEO Optimization' : 'SEO优化度', value: data.data?.seoOptimization || 0, max: 100, color: '#f59e0b' }
+    ];
+
+    let html = '<div class="dimension-bar-chart">';
+    metrics.forEach(metric => {
+      if (metric.value > 0) {
+        const percentage = (metric.value / metric.max) * 100;
+        html += `
+          <div class="dimension-bar-item">
+            <div class="dimension-bar-label">${metric.label}</div>
+            <div class="dimension-bar-wrapper">
+              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
+                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : '/10'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    setTimeout(() => {
+      const bars = container.querySelectorAll('.dimension-bar-fill');
+      bars.forEach(bar => {
+        const percentage = bar.getAttribute('data-percentage');
+        bar.style.width = percentage + '%';
+      });
+    }, 100);
+  }
+
+  // 渲染信任度图表
+  renderTrustworthinessChart(data) {
+    const container = document.getElementById('trustworthinessChart');
+    if (!container || !data) {
+      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
+      return;
+    }
+
+    const metrics = [
+      { label: this.isEnglish ? 'Trust Score' : '信任度评分', value: data.score || 0, max: 10, color: '#667eea' },
+      { label: this.isEnglish ? 'Certifications' : '认证数量', value: data.certifications || 0, max: 10, color: '#10a37f' },
+      { label: this.isEnglish ? 'Awards' : '获奖数量', value: data.awards || 0, max: 20, color: '#d97757' },
+      { label: this.isEnglish ? 'Trust Score (100)' : '信任度评分(100)', value: data.data?.trustScore || 0, max: 100, color: '#f59e0b' }
+    ];
+
+    let html = '<div class="dimension-bar-chart">';
+    metrics.forEach(metric => {
+      if (metric.value > 0) {
+        const percentage = (metric.value / metric.max) * 100;
+        html += `
+          <div class="dimension-bar-item">
+            <div class="dimension-bar-label">${metric.label}</div>
+            <div class="dimension-bar-wrapper">
+              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
+                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : metric.max === 20 ? '个' : '/10'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    setTimeout(() => {
+      const bars = container.querySelectorAll('.dimension-bar-fill');
+      bars.forEach(bar => {
+        const percentage = bar.getAttribute('data-percentage');
+        bar.style.width = percentage + '%';
+      });
+    }, 100);
+  }
+
+  // 渲染地理覆盖度图表
+  renderGeographicReachChart(data) {
+    const container = document.getElementById('geographicReachChart');
+    if (!container || !data) {
+      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
+      return;
+    }
+
+    const metrics = [
+      { label: this.isEnglish ? 'Domestic Score' : '国内市场评分', value: data.domesticScore || 0, max: 10, color: '#667eea' },
+      { label: this.isEnglish ? 'International Score' : '国际市场评分', value: data.internationalScore || 0, max: 10, color: '#10a37f' },
+      { label: this.isEnglish ? 'Cross-border E-commerce' : '跨境电商', value: data.data?.crossBorderEcommerce || 0, max: 100, color: '#d97757' }
+    ];
+
+    let html = '<div class="dimension-bar-chart">';
+    metrics.forEach(metric => {
+      if (metric.value > 0) {
+        const percentage = (metric.value / metric.max) * 100;
+        html += `
+          <div class="dimension-bar-item">
+            <div class="dimension-bar-label">${metric.label}</div>
+            <div class="dimension-bar-wrapper">
+              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
+                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : '/10'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    setTimeout(() => {
+      const bars = container.querySelectorAll('.dimension-bar-fill');
+      bars.forEach(bar => {
+        const percentage = bar.getAttribute('data-percentage');
+        bar.style.width = percentage + '%';
+      });
+    }, 100);
   }
 }
 

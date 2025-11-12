@@ -4,7 +4,11 @@ const {
   generatePlatformDataFromAnalysis,
   generateDefaultPlatformData,
   generateDefaultCompetitors,
-  generateDefaultVisibilityData
+  generateDefaultVisibilityData,
+  generateDefaultCustomerEngagement,
+  generateDefaultContentQuality,
+  generateDefaultTrustworthiness,
+  generateDefaultGeographicReach
 } = require('./brandAnalyzer');
 const { getSampleData } = require('./sampleData');
 
@@ -44,6 +48,10 @@ const analyzeBrand = async (req, res, next) => {
     let brandInfo = null;
     let visibility = null;
     let competitors = [];
+    let customerEngagement = null;
+    let contentQuality = null;
+    let trustworthiness = null;
+    let geographicReach = null;
     
     // 优先检查是否有示例数据
     const sampleData = getSampleData(trimmedBrandName);
@@ -54,6 +62,10 @@ const analyzeBrand = async (req, res, next) => {
       brandInfo = sampleData.brandInfo || null;
       visibility = sampleData.visibility || null;
       competitors = sampleData.competitors || [];
+      customerEngagement = sampleData.customerEngagement || null;
+      contentQuality = sampleData.contentQuality || null;
+      trustworthiness = sampleData.trustworthiness || null;
+      geographicReach = sampleData.geographicReach || null;
     }
     // 使用GPT分析（如果有API key）
     else if (apiKey) {
@@ -66,6 +78,10 @@ const analyzeBrand = async (req, res, next) => {
         brandInfo = gptAnalysis.brandInfo || null;
         visibility = gptAnalysis.visibility || null;
         competitors = gptAnalysis.competitors || [];
+        customerEngagement = gptAnalysis.customerEngagement || null;
+        contentQuality = gptAnalysis.contentQuality || null;
+        trustworthiness = gptAnalysis.trustworthiness || null;
+        geographicReach = gptAnalysis.geographicReach || null;
         console.log(`GPT analysis completed for "${trimmedBrandName}"`);
       } catch (error) {
         console.warn(`GPT analysis failed, falling back to simulation:`, error.message);
@@ -73,6 +89,10 @@ const analyzeBrand = async (req, res, next) => {
         platformResults = generateDefaultPlatformData(trimmedBrandName);
         competitors = generateDefaultCompetitors(trimmedBrandName);
         visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);
+        customerEngagement = generateDefaultCustomerEngagement(trimmedBrandName, platformResults);
+        contentQuality = generateDefaultContentQuality(trimmedBrandName, platformResults);
+        trustworthiness = generateDefaultTrustworthiness(trimmedBrandName, platformResults);
+        geographicReach = generateDefaultGeographicReach(trimmedBrandName, platformResults);
       }
     } else {
       // 没有API密钥，使用模拟数据
@@ -80,6 +100,10 @@ const analyzeBrand = async (req, res, next) => {
       platformResults = generateDefaultPlatformData(trimmedBrandName);
       competitors = generateDefaultCompetitors(trimmedBrandName);
       visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);
+      customerEngagement = generateDefaultCustomerEngagement(trimmedBrandName, platformResults);
+      contentQuality = generateDefaultContentQuality(trimmedBrandName, platformResults);
+      trustworthiness = generateDefaultTrustworthiness(trimmedBrandName, platformResults);
+      geographicReach = generateDefaultGeographicReach(trimmedBrandName, platformResults);
     }
     
     // 计算总体评分
@@ -99,6 +123,10 @@ const analyzeBrand = async (req, res, next) => {
       brandInfo: brandInfo,
       visibility: visibility,
       competitors: competitors,
+      customerEngagement: customerEngagement,
+      contentQuality: contentQuality,
+      trustworthiness: trustworthiness,
+      geographicReach: geographicReach,
       metrics: {
         totalMentions,
         indexedPlatforms: `${indexedPlatforms}/${Object.keys(platformResults).length}`,

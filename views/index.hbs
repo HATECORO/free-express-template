@@ -83,6 +83,28 @@
             <div id="visibilityRadarChart"></div>
           </div>
         </div>
+        
+        <!-- 新维度图表 -->
+        <div class="dimension-charts-container" id="dimensionChartsContainer" style="display: none;">
+          <div class="charts-container">
+            <div class="chart-card">
+              <h3 class="chart-title">{{#if isEnglish}}Customer Engagement{{else}}用户参与度{{/if}}</h3>
+              <div id="customerEngagementChart"></div>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-title">{{#if isEnglish}}Content Quality{{else}}内容质量{{/if}}</h3>
+              <div id="contentQualityChart"></div>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-title">{{#if isEnglish}}Trustworthiness{{else}}信任度{{/if}}</h3>
+              <div id="trustworthinessChart"></div>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-title">{{#if isEnglish}}Geographic Reach{{else}}地理覆盖度{{/if}}</h3>
+              <div id="geographicReachChart"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Detailed Metrics -->

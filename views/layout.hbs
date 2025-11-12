@@ -14,6 +14,36 @@
   
   {{> footer}}
   
-  <script src="/dist/js/bundle.js"></script>
+   <script src="/dist/js/bundle.js" defer></script>
+   <script>
+    console.log('in layout')
+   </script>
+    {{#if _process.isDevelopment}}
+      <script src="/js/lib/socket.io.min.js" defer></script>
+      <script>
+        window.onload = function() {
+          let lastRefreshTime = 0;
+          const REFRESH_INTERVAL = 2000; // 2秒内的刷新间隔
+          
+          const socket = io();
+          socket.on('refresh', () => {
+            const now = Date.now();
+            const timeSinceLastRefresh = now - lastRefreshTime;
+            
+            // 如果距离上次刷新已经超过2秒，才执行刷新
+            if (timeSinceLastRefresh >= REFRESH_INTERVAL) {
+              console.log('Received refresh signal. Reloading page...');
+              lastRefreshTime = now;
+              
+              setTimeout(() => {
+                window.location.reload();
+              }, 2000);
+            } else {
+              console.log(`Refresh signal ignored. Last refresh was ${timeSinceLastRefresh}ms ago.`);
+            }
+          });
+        }
+      </script>
+    {{/if}}
 </body>
 </html>

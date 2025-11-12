@@ -14,6 +14,10 @@ const RENOGY_SAMPLE_DATA = {
     searchVolume: 7,
     socialMedia: 6,
     data: {
+      monthlySearchVolume: "14,800次/月",
+      seoScore: 85,
+      websiteTraffic: "470,000-830,000次/月",
+      socialMediaFollowers: "93,400人",
       aiMentions: "约 15,000+ 次",
       aiCitations: "高频",
       knowledgeGraphCoverage: "高",
@@ -75,7 +79,55 @@ const RENOGY_SAMPLE_DATA = {
         socialMedia: 7
       }
     }
-  ]
+  ],
+  customerEngagement: {
+    rating: 8,
+    reviewCount: 12500,
+    averageRating: "4.5/5.0",
+    responseRate: "85%",
+    engagementScore: 8,
+    data: {
+      totalReviews: "12,500条评论",
+      positiveRate: "92%",
+      responseTime: "24小时内",
+      interactionFrequency: "每日发布2-3条内容"
+    }
+  },
+  contentQuality: {
+    score: 8,
+    diversity: 8,
+    freshness: 7,
+    data: {
+      contentVolume: "每月发布50篇文章",
+      contentTypes: "5种类型（文章、视频、图片、白皮书、案例研究等）",
+      updateFrequency: "每周更新5次",
+      qualityScore: 85,
+      seoOptimization: 82
+    }
+  },
+  trustworthiness: {
+    score: 9,
+    certifications: 5,
+    awards: 12,
+    data: {
+      certificationList: "ISO 9001、CE认证、FCC认证、RoHS认证、UL认证",
+      awardList: "行业最佳品牌奖、创新产品奖、用户满意度奖等12个奖项",
+      yearsInBusiness: "15年",
+      trustScore: 90,
+      verificationStatus: "已认证"
+    }
+  },
+  geographicReach: {
+    domesticScore: 8,
+    internationalScore: 9,
+    data: {
+      domesticMarkets: "覆盖全国30个省市",
+      internationalMarkets: "覆盖50个国家",
+      crossBorderEcommerce: 88,
+      marketCoverage: "北美市场覆盖率85%",
+      distributionChannels: "15个主要渠道"
+    }
+  }
 };
 
 /**

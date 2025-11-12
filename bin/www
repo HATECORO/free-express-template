@@ -14,7 +14,7 @@ const cron = require('node-cron');
  * Get port from environment and store in Express.
  */
 
-var port = normalizePort(process.env.PORT || '3000');
+var port = normalizePort(process.env.PORT || '3010');
 app.set('port', port);
 
 /**
@@ -30,6 +30,33 @@ var server = http.createServer(app);
     fs.writeFileSync(path.join(logDirectory, 'error.log'), '');
   });
 
+
+
+  // watch file change adn reload
+try {
+  if (process.env.NODE_ENV !== 'production') {
+    const socketIO = require('socket.io');
+    const io = socketIO(server);
+
+    console.log(`File has changed.`);
+
+    // 监听客户端连接事件
+    io.on('connection', (socket) => {
+      // 监听客户端断开连接事件
+      socket.on('disconnect', () => {
+        console.log('Client disconnected');
+      });
+    });
+    process.on('SIGUSR2', () => {
+      console.log('SIGUSR2 received. Reloading page...');
+      io.sockets.emit('refresh');
+      process.exit(0)
+    })
+
+  }
+} catch (error) {
+  console.log(error)
+}
 
 /**
  * Listen on provided port, on all network interfaces.

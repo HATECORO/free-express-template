@@ -3,7 +3,7 @@ export default class Common {
         this.initLazyLoad()
     }
     initLazyLoad() {
-        console.log('in lazyload common')
+        console.log('in  common')
     }
 }
 
