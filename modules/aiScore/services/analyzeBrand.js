@@ -2,7 +2,9 @@ const { _res } = require('@middleware/errorHandler');
 const { 
   analyzeBrandWithGPT, 
   generatePlatformDataFromAnalysis,
-  generateDefaultPlatformData 
+  generateDefaultPlatformData,
+  generateDefaultCompetitors,
+  generateDefaultVisibilityData
 } = require('./brandAnalyzer');
 const { getSampleData } = require('./sampleData');
 
@@ -41,6 +43,7 @@ const analyzeBrand = async (req, res, next) => {
     let analysisMethod = 'simulation'; // 'gpt' 或 'simulation' 或 'sample'
     let brandInfo = null;
     let visibility = null;
+    let competitors = [];
     
     // 优先检查是否有示例数据
     const sampleData = getSampleData(trimmedBrandName);
@@ -50,8 +53,9 @@ const analyzeBrand = async (req, res, next) => {
       analysisMethod = 'sample';
       brandInfo = sampleData.brandInfo || null;
       visibility = sampleData.visibility || null;
+      competitors = sampleData.competitors || [];
     }
-    // 尝试使用GPT分析
+    // 使用GPT分析（如果有API key）
     else if (apiKey) {
       try {
         console.log(`Analyzing brand "${trimmedBrandName}" with GPT...`);
@@ -61,16 +65,21 @@ const analyzeBrand = async (req, res, next) => {
         // 保存GPT分析的详细信息
         brandInfo = gptAnalysis.brandInfo || null;
         visibility = gptAnalysis.visibility || null;
+        competitors = gptAnalysis.competitors || [];
         console.log(`GPT analysis completed for "${trimmedBrandName}"`);
       } catch (error) {
         console.warn(`GPT analysis failed, falling back to simulation:`, error.message);
         // GPT分析失败，回退到模拟数据
         platformResults = generateDefaultPlatformData(trimmedBrandName);
+        competitors = generateDefaultCompetitors(trimmedBrandName);
+        visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);
       }
     } else {
       // 没有API密钥，使用模拟数据
       console.log(`No API key configured, using simulation for "${trimmedBrandName}"`);
       platformResults = generateDefaultPlatformData(trimmedBrandName);
+      competitors = generateDefaultCompetitors(trimmedBrandName);
+      visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);
     }
     
     // 计算总体评分
@@ -89,6 +98,7 @@ const analyzeBrand = async (req, res, next) => {
       platforms: platformResults,
       brandInfo: brandInfo,
       visibility: visibility,
+      competitors: competitors,
       metrics: {
         totalMentions,
         indexedPlatforms: `${indexedPlatforms}/${Object.keys(platformResults).length}`,

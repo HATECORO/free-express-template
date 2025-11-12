@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="{{#if isEnglish}}AI Brand Visibility Score - Measure how well your brand is indexed across major AI platforms{{else}}AI品牌收录评分 - 检测您的品牌在各大AI平台中的收录情况{{/if}}">
   <title>{{title}}</title>
-  <link rel="stylesheet" href="/css/bundle.css">
+  <link rel="stylesheet" href="/dist/css/bundle.css">
 </head>
-<body>
+<body data-lang="{{#if isEnglish}}en{{else}}zh{{/if}}">
   {{> header}}
   
   {{{body}}}
   
   {{> footer}}
   
-  <script src="/js/bundle.js"></script>
+  <script src="/dist/js/bundle.js"></script>
 </body>
 </html>

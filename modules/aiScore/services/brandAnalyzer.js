@@ -25,13 +25,13 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
     "searchVolume": 搜索量评分(1-10的整数),
     "socialMedia": 社交媒体活跃度评分(1-10的整数),
     "data": {
-      "monthlyWebsiteVisits": "网站月访问量（如果有数据）",
-      "facebookLikes": "Facebook点赞数（如果有数据）",
-      "instagramFollowers": "Instagram粉丝数（如果有数据）",
-      "brandedKeywordVolume_US": {
-        "品牌名": "月搜索量（如果有数据）",
-        "品牌名+产品": "月搜索量（如果有数据）"
-      }
+      "aiMentions": "AI提及次数（在AI训练数据或知识库中被提及的估计次数，如：约 15,000+ 次）",
+      "aiCitations": "AI引用频率（在AI回答中被引用的频率，如：高频/中频/低频）",
+      "knowledgeGraphCoverage": "知识图谱覆盖度（在AI知识图谱中的覆盖程度，如：高/中/低）",
+      "realTimeRetrieval": "实时检索能力（AI能否实时检索到该品牌信息，如：支持/部分支持/不支持）",
+      "multilingualSupport": "多语言AI支持（在不同语言的AI模型中的表现，如：5种语言/3种语言）",
+      "aiAccuracy": "AI回答准确性（AI回答关于该品牌问题的准确性评分，如：85%）",
+      "indexedPlatforms": "已索引平台数（在多少个AI平台中被索引，如：5/5）"
     }
   },
   "aiPlatforms": {
@@ -60,15 +60,42 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
       "confidence": 置信度(0-100的整数),
       "reason": "详细的原因说明"
     }
-  }
+  },
+  "competitors": [
+    {
+      "name": "竞品1名称",
+      "industry": "所属行业",
+      "aiScore": AI收录评分(0-100的整数),
+      "description": "竞品简要描述",
+      "visibility": {
+        "onlinePresence": 在线存在感评分(1-10的整数),
+        "mediaCoverage": 媒体报道评分(1-10的整数),
+        "searchVolume": 搜索量评分(1-10的整数),
+        "socialMedia": 社交媒体活跃度评分(1-10的整数)
+      }
+    },
+    {
+      "name": "竞品2名称",
+      "industry": "所属行业",
+      "aiScore": AI收录评分(0-100的整数),
+      "description": "竞品简要描述",
+      "visibility": {
+        "onlinePresence": 在线存在感评分(1-10的整数),
+        "mediaCoverage": 媒体报道评分(1-10的整数),
+        "searchVolume": 搜索量评分(1-10的整数),
+        "socialMedia": 社交媒体活跃度评分(1-10的整数)
+      }
+    }
+  ]
 }
 
 重要提示：
 1. 所有评分字段必须是整数，不要带引号
 2. likelyIndexed必须是布尔值true或false，不要带引号
 3. confidence必须是0-100之间的整数
-4. 如果某些数据不可用，可以使用null或空字符串
-5. 请确保返回的是有效的JSON格式，可以直接被JSON.parse解析`;
+4. competitors数组必须包含2个竞品，每个竞品需要提供name、industry、aiScore和description
+5. 如果某些数据不可用，可以使用null或空字符串
+6. 请确保返回的是有效的JSON格式，可以直接被JSON.parse解析`;
 
   try {
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -211,6 +238,66 @@ function generateDefaultPlatformData(brandName) {
 }
 
 /**
+ * 生成默认竞品数据（当没有GPT分析时）
+ */
+function generateDefaultCompetitors(brandName) {
+  const hash = simpleHash(brandName);
+  const competitors = [];
+  
+  // 生成2个模拟竞品
+  for (let i = 1; i <= 2; i++) {
+    const competitorHash = simpleHash(brandName + 'competitor' + i);
+    const score = (competitorHash % 30) + 70; // 70-100之间的分数
+    
+    competitors.push({
+      name: `竞品${i}`,
+      industry: '相关行业',
+      aiScore: score,
+      description: `这是基于品牌名称生成的模拟竞品${i}数据`
+    });
+  }
+  
+  return competitors;
+}
+
+/**
+ * 生成默认AI可见度数据（当没有GPT分析时）
+ */
+function generateDefaultVisibilityData(brandName, platformResults) {
+  const hash = simpleHash(brandName);
+  
+  // 基于平台结果计算已索引平台数
+  const indexedCount = Object.values(platformResults).filter(p => p.status === 'indexed').length;
+  const totalPlatforms = Object.keys(platformResults).length;
+  const totalMentions = Object.values(platformResults).reduce((sum, p) => sum + (p.mentions || 0), 0);
+  const avgScore = Object.values(platformResults).reduce((sum, p) => sum + (p.score || 0), 0) / totalPlatforms;
+  
+  // 基于分数和提及次数生成AI相关数据
+  const aiMentions = Math.round(totalMentions * 0.1 + (hash % 5000)); // 基于总提及次数估算
+  const citationLevel = avgScore >= 80 ? '高频' : avgScore >= 60 ? '中频' : '低频';
+  const knowledgeGraphLevel = indexedCount >= 4 ? '高' : indexedCount >= 2 ? '中' : '低';
+  const realTimeSupport = indexedCount >= 3 ? '支持' : indexedCount >= 1 ? '部分支持' : '不支持';
+  const languageCount = indexedCount >= 4 ? '5种语言（英语、中文、西班牙语、法语、德语）' : indexedCount >= 2 ? '3种语言（英语、中文、西班牙语）' : '1-2种语言';
+  const accuracy = Math.min(95, Math.max(70, Math.round(avgScore * 0.9 + (hash % 10))));
+  
+  return {
+    onlinePresence: Math.min(10, Math.max(1, Math.round(avgScore / 10))),
+    mediaCoverage: Math.min(10, Math.max(1, Math.round(avgScore / 10) - 1)),
+    searchVolume: Math.min(10, Math.max(1, Math.round(avgScore / 10))),
+    socialMedia: Math.min(10, Math.max(1, Math.round(avgScore / 10) - 2)),
+    data: {
+      indexedPlatforms: `${indexedCount}/${totalPlatforms}`,
+      aiMentions: `约 ${aiMentions.toLocaleString()}+ 次`,
+      aiCitations: citationLevel,
+      knowledgeGraphCoverage: knowledgeGraphLevel,
+      realTimeRetrieval: realTimeSupport,
+      multilingualSupport: languageCount,
+      aiAccuracy: `${accuracy}%`
+    }
+  };
+}
+
+/**
  * 从文本中提取信息（当GPT返回非JSON格式时）
  */
 function extractInfoFromText(text, brandName) {
@@ -267,6 +354,8 @@ function simpleHash(str) {
 module.exports = {
   analyzeBrandWithGPT,
   generatePlatformDataFromAnalysis,
-  generateDefaultPlatformData
+  generateDefaultPlatformData,
+  generateDefaultCompetitors,
+  generateDefaultVisibilityData
 };
 

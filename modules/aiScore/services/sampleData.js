@@ -14,13 +14,13 @@ const RENOGY_SAMPLE_DATA = {
     searchVolume: 7,
     socialMedia: 6,
     data: {
-      monthlyWebsiteVisits: "约 470,000–830,000 次（根据不同工具）",
-      facebookLikes: "约 64,000 次赞",
-      instagramFollowers: "约 29,400 人",
-      brandedKeywordVolume_US: {
-        "renogy": "约 14,800 次/月",
-        "renogy solar panels": "约 4,400 次/月"
-      }
+      aiMentions: "约 15,000+ 次",
+      aiCitations: "高频",
+      knowledgeGraphCoverage: "高",
+      realTimeRetrieval: "支持",
+      multilingualSupport: "5种语言（英语、中文、西班牙语、法语、德语）",
+      aiAccuracy: "85%",
+      indexedPlatforms: "5/5"
     }
   },
   aiPlatforms: {
@@ -49,7 +49,33 @@ const RENOGY_SAMPLE_DATA = {
       confidence: 75,
       reason: "Bing 索引收录充分，Renogy 在微软生态中有产品结果和知识卡展示，因此 Copilot 能识别。"
     }
-  }
+  },
+  competitors: [
+    {
+      name: "Goal Zero",
+      industry: "太阳能产品",
+      aiScore: 82,
+      description: "便携式太阳能电源解决方案提供商，主要产品包括便携式太阳能电池板和电源站。",
+      visibility: {
+        onlinePresence: 8,
+        mediaCoverage: 7,
+        searchVolume: 7,
+        socialMedia: 6
+      }
+    },
+    {
+      name: "Jackery",
+      industry: "太阳能产品",
+      aiScore: 88,
+      description: "便携式电源和太阳能解决方案品牌，专注于户外和应急电源产品。",
+      visibility: {
+        onlinePresence: 9,
+        mediaCoverage: 8,
+        searchVolume: 8,
+        socialMedia: 7
+      }
+    }
+  ]
 };
 
 /**
