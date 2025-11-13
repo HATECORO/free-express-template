@@ -1,141 +1,70 @@
 // AI评分模块
 export default class AIScore {
   constructor() {
-    // 从DOM获取语言配置
-    this.isEnglish = document.documentElement.lang === 'en' || 
-                     document.body.getAttribute('data-lang') === 'en';
+    // Force English only
+    this.isEnglish = true;
     
-    // 翻译文本
-    this.i18n = {
-      en: {
-        analyze: 'Analyze',
-        analyzing: 'Analyzing...',
-        enterBrand: 'Please enter a brand name or keyword',
-        analysisFailed: 'Analysis failed. Please try again later.',
-        checkNetwork: 'Please check network connection and try again',
-        excellent: 'Excellent visibility across all AI platforms',
-        good: 'Good visibility with room for improvement',
-        moderate: 'Moderate visibility, needs optimization',
-        low: 'Low visibility, urgent action needed',
-        brandInfo: 'Brand Information',
-        brandOverview: 'Brand Overview',
-        industry: 'Industry',
-        popularity: 'Popularity',
-        description: 'Description',
-        aiMentions: 'AI Mentions',
-        aiCitations: 'AI Citation Frequency',
-        knowledgeGraphCoverage: 'Knowledge Graph Coverage',
-        realTimeRetrieval: 'Real-time Retrieval',
-        multilingualSupport: 'Multilingual AI Support',
-        aiAccuracy: 'AI Answer Accuracy',
-        aiMentionsDesc: 'Estimated number of times the brand is mentioned in AI training data and knowledge bases',
-        aiCitationsDesc: 'Frequency of brand references in AI-generated responses and conversations',
-        knowledgeGraphDesc: 'Coverage level in AI knowledge graphs and structured data systems',
-        realTimeRetrievalDesc: 'Ability of AI systems to retrieve real-time information about the brand',
-        multilingualDesc: 'Number of languages in which AI models can recognize and discuss the brand',
-        aiAccuracyDesc: 'Accuracy rate of AI responses when answering questions about the brand',
-        noData: 'No data available',
-        noVisibilityData: 'No visibility data available',
-        totalMentions: 'Total Mentions',
-        platformsIndexed: 'Platforms Indexed',
-        averageScore: 'Average Score',
-        coverageRate: 'Coverage Rate',
-        visibility: 'Visibility',
-        customerEngagement: 'Customer Engagement',
-        contentQuality: 'Content Quality',
-        trustworthiness: 'Trustworthiness',
-        geographicReach: 'Geographic Reach',
-        monthlySearchVolume: 'Monthly Search Volume',
-        seoScore: 'SEO Score',
-        websiteTraffic: 'Website Traffic',
-        socialMediaFollowers: 'Social Media Followers',
-        reviewCount: 'Review Count',
-        averageRating: 'Average Rating',
-        responseRate: 'Response Rate',
-        engagementScore: 'Engagement Score',
-        contentVolume: 'Content Volume',
-        contentTypes: 'Content Types',
-        updateFrequency: 'Update Frequency',
-        qualityScore: 'Quality Score',
-        seoOptimization: 'SEO Optimization',
-        certifications: 'Certifications',
-        awards: 'Awards',
-        yearsInBusiness: 'Years in Business',
-        trustScore: 'Trust Score',
-        verificationStatus: 'Verification Status',
-        domesticMarkets: 'Domestic Markets',
-        internationalMarkets: 'International Markets',
-        crossBorderEcommerce: 'Cross-border E-commerce',
-        marketCoverage: 'Market Coverage',
-        distributionChannels: 'Distribution Channels'
-      },
-      zh: {
-        analyze: '分析',
-        analyzing: '分析中...',
-        enterBrand: '请输入品牌名称或关键字',
-        analysisFailed: '分析失败，请稍后重试。',
-        checkNetwork: '请检查网络连接后重试',
-        excellent: '在所有AI平台中表现优秀',
-        good: '表现良好，仍有提升空间',
-        moderate: '表现一般，需要优化',
-        low: '收录情况较差，需要立即采取行动',
-        brandInfo: '品牌信息',
-        brandOverview: '品牌概览',
-        industry: '行业',
-        popularity: '知名度',
-        description: '描述',
-        aiMentions: 'AI提及次数',
-        aiCitations: 'AI引用频率',
-        knowledgeGraphCoverage: '知识图谱覆盖度',
-        realTimeRetrieval: '实时检索能力',
-        multilingualSupport: '多语言AI支持',
-        aiAccuracy: 'AI回答准确性',
-        aiMentionsDesc: '品牌在AI训练数据和知识库中被提及的估计次数',
-        aiCitationsDesc: '品牌在AI生成回答和对话中被引用的频率',
-        knowledgeGraphDesc: '品牌在AI知识图谱和结构化数据系统中的覆盖程度',
-        realTimeRetrievalDesc: 'AI系统检索品牌实时信息的能力',
-        multilingualDesc: 'AI模型能够识别和讨论该品牌的语言数量',
-        aiAccuracyDesc: 'AI回答关于该品牌问题时的准确率',
-        noData: '暂无数据',
-        noVisibilityData: '暂无可见度数据',
-        totalMentions: '总提及次数',
-        platformsIndexed: '已收录平台',
-        averageScore: '平均分数',
-        coverageRate: '覆盖率',
-        visibility: '在线可见度',
-        customerEngagement: '用户参与度',
-        contentQuality: '内容质量',
-        trustworthiness: '信任度',
-        geographicReach: '地理覆盖度',
-        monthlySearchVolume: '月搜索量',
-        seoScore: 'SEO评分',
-        websiteTraffic: '网站访问量',
-        socialMediaFollowers: '社交媒体粉丝数',
-        reviewCount: '评论总数',
-        averageRating: '平均评分',
-        responseRate: '回复率',
-        engagementScore: '参与度评分',
-        contentVolume: '内容发布量',
-        contentTypes: '内容类型',
-        updateFrequency: '更新频率',
-        qualityScore: '质量评分',
-        seoOptimization: 'SEO优化度',
-        certifications: '认证数量',
-        awards: '获奖数量',
-        yearsInBusiness: '成立年限',
-        trustScore: '信任度评分',
-        verificationStatus: '验证状态',
-        domesticMarkets: '国内市场',
-        internationalMarkets: '国际市场',
-        crossBorderEcommerce: '跨境电商',
-        marketCoverage: '市场覆盖率',
-        distributionChannels: '分销渠道'
-      }
+    // English translations only
+    this.t = {
+      analyze: 'Analyze',
+      analyzing: 'Analyzing...',
+      enterBrand: 'Please enter a brand name or keyword',
+      analysisFailed: 'Analysis failed. Please try again later.',
+      checkNetwork: 'Please check network connection and try again',
+      excellent: 'Excellent visibility across all AI platforms',
+      good: 'Good visibility with room for improvement',
+      moderate: 'Moderate visibility, needs optimization',
+      low: 'Low visibility, urgent action needed',
+      brandInfo: 'Brand Information',
+      brandOverview: 'Brand Overview',
+      industry: 'Industry',
+      popularity: 'Popularity',
+      description: 'Description',
+      aiMentions: 'AI Mentions',
+      aiCitations: 'AI Citation Frequency',
+      knowledgeGraphCoverage: 'Knowledge Graph Coverage',
+      realTimeRetrieval: 'Real-time Retrieval',
+      multilingualSupport: 'Multilingual AI Support',
+      aiAccuracy: 'AI Answer Accuracy',
+      aiMentionsDesc: 'Estimated number of times the brand is mentioned in AI training data and knowledge bases',
+      aiCitationsDesc: 'Frequency of brand references in AI-generated responses and conversations',
+      knowledgeGraphDesc: 'Coverage level in AI knowledge graphs and structured data systems',
+      realTimeRetrievalDesc: 'Ability of AI systems to retrieve real-time information about the brand',
+      multilingualDesc: 'Number of languages in which AI models can recognize and discuss the brand',
+      aiAccuracyDesc: 'Accuracy rate of AI responses when answering questions about the brand',
+      noData: 'No data available',
+      noVisibilityData: 'No visibility data available',
+      totalMentions: 'Total Mentions / M',
+      platformsIndexed: 'Platforms Retrieved',
+      averageScore: 'Average Score',
+      coverageRate: 'Coverage Rate',
+      visibility: 'Visibility',
+      monthlySearchVolume: 'Monthly Search Volume',
+      seoScore: 'SEO Score',
+      websiteTraffic: 'Website Traffic',
+      socialMediaFollowers: 'Social Media Followers',
+      reviewCount: 'Review Count',
+      averageRating: 'Average Rating',
+      responseRate: 'Response Rate',
+      engagementScore: 'Engagement Score',
+      contentVolume: 'Content Volume',
+      contentTypes: 'Content Types',
+      updateFrequency: 'Update Frequency',
+      qualityScore: 'Quality Score',
+      seoOptimization: 'SEO Optimization',
+      certifications: 'Certifications',
+      awards: 'Awards',
+      yearsInBusiness: 'Years in Business',
+      trustScore: 'Trust Score',
+      verificationStatus: 'Verification Status',
+      domesticMarkets: 'Domestic Markets',
+      internationalMarkets: 'International Markets',
+      crossBorderEcommerce: 'Cross-border E-commerce',
+      marketCoverage: 'Market Coverage',
+      distributionChannels: 'Distribution Channels'
     };
     
-    this.t = this.isEnglish ? this.i18n.en : this.i18n.zh;
-    
-    // AI平台配置
+    // AI Platform Configuration
     this.AI_PLATFORMS = {
       chatgpt: { name: 'ChatGPT', icon: '🤖', color: '#10a37f' },
       claude: { name: 'Claude', icon: '🧠', color: '#d97757' },
@@ -151,7 +80,7 @@ export default class AIScore {
     this.initSearchForm();
   }
   
-  // 初始化搜索表单
+  // Initialize search form
   initSearchForm() {
     const form = document.getElementById('searchForm');
     if (!form) return;
@@ -168,7 +97,7 @@ export default class AIScore {
         return;
       }
       
-      // 显示加载状态
+      // Show loading state
       this.showLoading();
       if (searchBtn) {
         searchBtn.disabled = true;
@@ -176,25 +105,21 @@ export default class AIScore {
       }
       
       try {
-        // 调用真实API
+        // Call API
         const data = await this.analyzeBrand(brandName);
         
-        // 调试：打印返回的数据结构
-        console.log('API返回的数据:', data);
-        console.log('customerEngagement:', data.customerEngagement);
-        console.log('contentQuality:', data.contentQuality);
-        console.log('trustworthiness:', data.trustworthiness);
-        console.log('geographicReach:', data.geographicReach);
-        
-        // 渲染结果
+        // Render results
         this.renderOverallScore(data);
+        // Render AI Visibility Metrics first, then brand info
+        this.renderAIVisibilityRadar(data);
         this.renderBrandInfo(data);
         this.renderCharts(data);
-        this.renderDimensionCharts(data);
         this.renderMetrics(data);
+        // Render contact CTA at the end
+        this.renderContactCTA();
         this.hideLoading();
       } catch (error) {
-        console.error('分析错误:', error);
+        console.error('Analysis error:', error);
         this.showError(error.message || this.t.analysisFailed);
       } finally {
         if (searchBtn) {
@@ -205,7 +130,7 @@ export default class AIScore {
     });
   }
   
-  // 简单哈希函数（用于生成一致的数据）
+  // Simple hash function (for generating consistent data)
   simpleHash(str) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -216,7 +141,7 @@ export default class AIScore {
     return Math.abs(hash);
   }
   
-  // 调用真实API分析品牌
+  // Call API to analyze brand
   async analyzeBrand(brandName) {
     try {
       const response = await fetch('/api/ai-score/analyze', {
@@ -233,10 +158,10 @@ export default class AIScore {
         throw new Error(result.msg || this.t.analysisFailed);
       }
 
-      // 转换API响应格式为前端需要的格式
+      // Transform API response format for frontend
       const data = result.data;
       
-      // 格式化日期
+      // Format date
       Object.keys(data.platforms).forEach(key => {
         if (data.platforms[key].lastUpdated) {
           const date = new Date(data.platforms[key].lastUpdated);
@@ -250,12 +175,12 @@ export default class AIScore {
       
       return data;
     } catch (error) {
-      console.error('API调用错误:', error);
+      console.error('API call error:', error);
       throw error;
     }
   }
   
-  // 渲染总体评分
+  // Render overall score
   renderOverallScore(data) {
     const score = data.overallScore;
     const circumference = 2 * Math.PI * 45;
@@ -265,10 +190,24 @@ export default class AIScore {
     const brandNameEl = document.getElementById('brandName');
     const scoreCircleEl = document.getElementById('scoreCircle');
     const scoreDescEl = document.getElementById('scoreDescription');
+    const scoreLegendEl = document.getElementById('scoreLegend');
     
     if (scoreEl) scoreEl.textContent = score;
     if (brandNameEl) brandNameEl.textContent = data.brandName;
-    if (scoreCircleEl) scoreCircleEl.style.strokeDashoffset = offset;
+    if (scoreCircleEl) {
+      scoreCircleEl.style.strokeDashoffset = offset;
+      
+      // Set color based on score
+      let color = '';
+      if (score < 50) {
+        color = '#ef4444'; // Red
+      } else if (score < 80) {
+        color = '#f59e0b'; // Yellow/Orange
+      } else {
+        color = '#10b981'; // Green
+      }
+      scoreCircleEl.style.stroke = color;
+    }
     
     let description = '';
     if (score >= 90) {
@@ -281,16 +220,34 @@ export default class AIScore {
       description = this.t.low;
     }
     if (scoreDescEl) scoreDescEl.textContent = description;
+    
+    // Add score legend
+    if (scoreLegendEl) {
+      scoreLegendEl.innerHTML = `
+        <span class="score-legend-item">
+          <span class="score-legend-color" style="background: #ef4444;"></span>
+          <span class="score-legend-text">&lt;50: Poor</span>
+        </span>
+        <span class="score-legend-item">
+          <span class="score-legend-color" style="background: #f59e0b;"></span>
+          <span class="score-legend-text">50-79: Fair</span>
+        </span>
+        <span class="score-legend-item">
+          <span class="score-legend-color" style="background: #10b981;"></span>
+          <span class="score-legend-text">≥80: Good</span>
+        </span>
+      `;
+    }
   }
   
-  // 渲染详细指标
+  // Render detailed metrics
   renderMetrics(data) {
     const grid = document.getElementById('metricsGrid');
     if (!grid) return;
     
     grid.innerHTML = '';
     
-    // 使用API返回的metrics数据，如果没有则计算
+    // Use API returned metrics data, or calculate if not available
     const metrics = data.metrics ? [
       { label: this.t.totalMentions, value: data.metrics.totalMentions.toLocaleString() },
       { label: this.t.platformsIndexed, value: data.metrics.indexedPlatforms },
@@ -314,7 +271,7 @@ export default class AIScore {
     });
   }
   
-  // 显示加载状态
+  // Show loading state
   showLoading() {
     const resultsSection = document.getElementById('resultsSection');
     if (resultsSection) {
@@ -328,7 +285,7 @@ export default class AIScore {
     }
   }
   
-  // 隐藏加载状态
+  // Hide loading state
   hideLoading() {
     const scoreCard = document.querySelector('.overall-score-card');
     if (scoreCard) {
@@ -336,7 +293,7 @@ export default class AIScore {
     }
   }
   
-  // 显示错误信息
+  // Show error message
   showError(message) {
     const resultsSection = document.getElementById('resultsSection');
     if (!resultsSection) return;
@@ -351,143 +308,131 @@ export default class AIScore {
     this.hideLoading();
   }
   
-  // 渲染品牌信息
+  // Render brand information (redesigned: industry and AI tool performance)
   renderBrandInfo(data) {
     const content = document.getElementById('brandInfoContent');
     if (!content) return;
     
-    if (!data.brandInfo && !data.visibility && !data.customerEngagement && !data.contentQuality && !data.trustworthiness && !data.geographicReach) {
-      content.style.display = 'none';
-      return;
-    }
-    
     content.style.display = 'block';
     
-    let html = `<h3 class="section-title">${this.t.brandInfo}</h3>`;
+    let html = '';
     
-    // 品牌基本信息
-    if (data.brandInfo) {
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.brandOverview}</h4>
-          <div class="info-item">
-            <span class="info-label">${this.t.industry}:</span>
-            <span class="info-value">${data.brandInfo.industry || 'N/A'}</span>
+    // AI tool performance cards - detailed version
+    const vData = data.visibility?.data || {};
+    const monthlyCitations = vData.monthlyCitations || vData.aiMentions || '0';
+    const websiteUrl = vData.websiteUrl || '';
+    const hasWebsite = vData.hasWebsite !== undefined ? vData.hasWebsite : !!websiteUrl;
+    const socialMediaAccounts = vData.socialMediaAccounts || [];
+    const hasMediaAccounts = socialMediaAccounts.length > 0;
+    const blogInfo = vData.blogInfo || null;
+    const hasBlog = blogInfo && blogInfo.url;
+    
+    html += `
+      <div class="ai-score-section">
+        <div class="section-title-wrapper">
+          <h3 class="section-subtitle">AI Tool Performance</h3>
+          <p class="section-subtitle-note">Data based on the past month</p>
+        </div>
+        
+        <!-- Monthly AI Citations -->
+        <div class="ai-performance-item">
+          <div class="ai-performance-header">
+            <div class="ai-performance-icon">📊</div>
+            <div class="ai-performance-title">Monthly AI Citations</div>
           </div>
-          <div class="info-item">
-            <span class="info-label">${this.t.popularity}:</span>
-            <span class="info-value">${data.brandInfo.popularity || 'N/A'}/10</span>
+          <div class="ai-performance-value">${monthlyCitations}</div>
+        </div>
+        
+        <!-- Official Website Indexed -->
+        <div class="ai-performance-item ${hasWebsite ? 'active' : 'inactive'}">
+          <div class="ai-performance-header">
+            <div class="ai-performance-icon">🌐</div>
+            <div class="ai-performance-title">Official Website Indexed</div>
+            <div class="ai-performance-status">${hasWebsite ? 'Yes' : 'No'}</div>
           </div>
-          <div class="info-item full-width">
-            <span class="info-label">${this.t.description}:</span>
-            <span class="info-value">${data.brandInfo.description || 'N/A'}</span>
+          ${hasWebsite && websiteUrl ? `
+            <div class="ai-performance-detail">
+              <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" class="ai-performance-link">${websiteUrl}</a>
+            </div>
+          ` : ''}
+        </div>
+        
+        <!-- Social Media Accounts -->
+        <div class="ai-performance-item ${hasMediaAccounts ? 'active' : 'inactive'}">
+          <div class="ai-performance-header">
+            <div class="ai-performance-icon">📱</div>
+            <div class="ai-performance-title">Social Media Accounts Indexed</div>
+            <div class="ai-performance-status">${hasMediaAccounts ? 'Yes' : 'No'}</div>
           </div>
+          ${hasMediaAccounts && socialMediaAccounts.length > 0 ? `
+            <div class="ai-performance-detail">
+              <div class="social-media-list">
+                ${socialMediaAccounts.map(account => `
+                  <div class="social-media-item">
+                    <span class="social-media-platform">${account.platform || ''}</span>
+                    ${account.url ? `<a href="${account.url}" target="_blank" rel="noopener noreferrer" class="social-media-link">${account.url}</a>` : ''}
+                    ${account.followers ? `<span class="social-media-followers">${account.followers}</span>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
-      `;
-    }
-    
-    // 在线可见度 (Visibility)
-    if (data.visibility && data.visibility.data) {
-      const v = data.visibility;
-      const vData = v.data;
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.visibility}</h4>
-          ${vData.monthlySearchVolume ? `<div class="info-item"><span class="info-label">${this.t.monthlySearchVolume}:</span><span class="info-value">${vData.monthlySearchVolume}</span></div>` : ''}
-          ${vData.seoScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.seoScore}:</span><span class="info-value">${vData.seoScore}/100</span></div>` : ''}
-          ${vData.websiteTraffic ? `<div class="info-item"><span class="info-label">${this.t.websiteTraffic}:</span><span class="info-value">${vData.websiteTraffic}</span></div>` : ''}
-          ${vData.socialMediaFollowers ? `<div class="info-item"><span class="info-label">${this.t.socialMediaFollowers}:</span><span class="info-value">${vData.socialMediaFollowers}</span></div>` : ''}
+        
+        <!-- Blog Indexed -->
+        <div class="ai-performance-item ${hasBlog ? 'active' : 'inactive'}">
+          <div class="ai-performance-header">
+            <div class="ai-performance-icon">📝</div>
+            <div class="ai-performance-title">Blog Indexed</div>
+            <div class="ai-performance-status">${hasBlog ? 'Yes' : 'No'}</div>
+          </div>
+          ${hasBlog && blogInfo ? `
+            <div class="ai-performance-detail">
+              <div class="blog-info">
+                <div class="blog-title">
+                  <a href="${blogInfo.url}" target="_blank" rel="noopener noreferrer" class="blog-link">${blogInfo.title || blogInfo.url}</a>
+                </div>
+                ${blogInfo.date ? `<div class="blog-date">Published: ${blogInfo.date}</div>` : ''}
+              </div>
+            </div>
+          ` : ''}
         </div>
-      `;
-    }
-    
-    // 用户参与度 (Customer Engagement)
-    if (data.customerEngagement && data.customerEngagement.data) {
-      const ce = data.customerEngagement;
-      const ceData = ce.data;
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.customerEngagement}</h4>
-          ${ce.engagementScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.engagementScore}:</span><span class="info-value">${ce.engagementScore}/10</span></div>` : ''}
-          ${ceData.totalReviews ? `<div class="info-item"><span class="info-label">${this.t.reviewCount}:</span><span class="info-value">${ceData.totalReviews}</span></div>` : ''}
-          ${ce.averageRating ? `<div class="info-item"><span class="info-label">${this.t.averageRating}:</span><span class="info-value">${ce.averageRating}</span></div>` : ''}
-          ${ce.responseRate ? `<div class="info-item"><span class="info-label">${this.t.responseRate}:</span><span class="info-value">${ce.responseRate}</span></div>` : ''}
-          ${ceData.positiveRate ? `<div class="info-item"><span class="info-label">好评率:</span><span class="info-value">${ceData.positiveRate}</span></div>` : ''}
-          ${ceData.responseTime ? `<div class="info-item"><span class="info-label">平均回复时间:</span><span class="info-value">${ceData.responseTime}</span></div>` : ''}
-        </div>
-      `;
-    }
-    
-    // 内容质量 (Content Quality)
-    if (data.contentQuality && data.contentQuality.data) {
-      const cq = data.contentQuality;
-      const cqData = cq.data;
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.contentQuality}</h4>
-          ${cq.score !== undefined ? `<div class="info-item"><span class="info-label">质量评分:</span><span class="info-value">${cq.score}/10</span></div>` : ''}
-          ${cqData.contentVolume ? `<div class="info-item"><span class="info-label">${this.t.contentVolume}:</span><span class="info-value">${cqData.contentVolume}</span></div>` : ''}
-          ${cqData.contentTypes ? `<div class="info-item"><span class="info-label">${this.t.contentTypes}:</span><span class="info-value">${cqData.contentTypes}</span></div>` : ''}
-          ${cqData.updateFrequency ? `<div class="info-item"><span class="info-label">${this.t.updateFrequency}:</span><span class="info-value">${cqData.updateFrequency}</span></div>` : ''}
-          ${cqData.qualityScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.qualityScore}:</span><span class="info-value">${cqData.qualityScore}/100</span></div>` : ''}
-          ${cqData.seoOptimization !== undefined ? `<div class="info-item"><span class="info-label">${this.t.seoOptimization}:</span><span class="info-value">${cqData.seoOptimization}/100</span></div>` : ''}
-        </div>
-      `;
-    }
-    
-    // 信任度 (Trustworthiness)
-    if (data.trustworthiness && data.trustworthiness.data) {
-      const tw = data.trustworthiness;
-      const twData = tw.data;
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.trustworthiness}</h4>
-          ${tw.score !== undefined ? `<div class="info-item"><span class="info-label">信任度评分:</span><span class="info-value">${tw.score}/10</span></div>` : ''}
-          ${tw.certifications !== undefined ? `<div class="info-item"><span class="info-label">${this.t.certifications}:</span><span class="info-value">${tw.certifications}项</span></div>` : ''}
-          ${tw.awards !== undefined ? `<div class="info-item"><span class="info-label">${this.t.awards}:</span><span class="info-value">${tw.awards}个</span></div>` : ''}
-          ${twData.certificationList ? `<div class="info-item full-width"><span class="info-label">认证列表:</span><span class="info-value">${twData.certificationList}</span></div>` : ''}
-          ${twData.yearsInBusiness ? `<div class="info-item"><span class="info-label">${this.t.yearsInBusiness}:</span><span class="info-value">${twData.yearsInBusiness}</span></div>` : ''}
-          ${twData.trustScore !== undefined ? `<div class="info-item"><span class="info-label">${this.t.trustScore}:</span><span class="info-value">${twData.trustScore}/100</span></div>` : ''}
-          ${twData.verificationStatus ? `<div class="info-item"><span class="info-label">${this.t.verificationStatus}:</span><span class="info-value">${twData.verificationStatus}</span></div>` : ''}
-        </div>
-      `;
-    }
-    
-    // 地理覆盖度 (Geographic Reach)
-    if (data.geographicReach && data.geographicReach.data) {
-      const gr = data.geographicReach;
-      const grData = gr.data;
-      html += `
-        <div class="info-group">
-          <h4 class="info-group-title">${this.t.geographicReach}</h4>
-          ${gr.domesticScore !== undefined ? `<div class="info-item"><span class="info-label">国内市场评分:</span><span class="info-value">${gr.domesticScore}/10</span></div>` : ''}
-          ${gr.internationalScore !== undefined ? `<div class="info-item"><span class="info-label">国际市场评分:</span><span class="info-value">${gr.internationalScore}/10</span></div>` : ''}
-          ${grData.domesticMarkets ? `<div class="info-item"><span class="info-label">${this.t.domesticMarkets}:</span><span class="info-value">${grData.domesticMarkets}</span></div>` : ''}
-          ${grData.internationalMarkets ? `<div class="info-item"><span class="info-label">${this.t.internationalMarkets}:</span><span class="info-value">${grData.internationalMarkets}</span></div>` : ''}
-          ${grData.crossBorderEcommerce !== undefined ? `<div class="info-item"><span class="info-label">${this.t.crossBorderEcommerce}:</span><span class="info-value">${grData.crossBorderEcommerce}/100</span></div>` : ''}
-          ${grData.marketCoverage ? `<div class="info-item"><span class="info-label">${this.t.marketCoverage}:</span><span class="info-value">${grData.marketCoverage}</span></div>` : ''}
-          ${grData.distributionChannels ? `<div class="info-item"><span class="info-label">${this.t.distributionChannels}:</span><span class="info-value">${grData.distributionChannels}</span></div>` : ''}
-        </div>
-      `;
-    }
+      </div>
+    `;
     
     content.innerHTML = html;
-    
-    // 渲染AI可见度雷达图
-    this.renderAIVisibilityRadar(data);
   }
   
-  // 将文本值转换为数值（1-10的评分）
+  // Render contact CTA card
+  renderContactCTA() {
+    const ctaSection = document.getElementById('contactCTASection');
+    if (!ctaSection) return;
+    
+    ctaSection.style.display = 'block';
+    
+    ctaSection.innerHTML = `
+      <div class="contact-cta-card">
+        <div class="contact-cta-icon">💡</div>
+        <div class="contact-cta-content">
+          <h4>Want Detailed Analysis & Solutions?</h4>
+          <p>Contact us for comprehensive brand analysis and AI visibility optimization strategies</p>
+          <a href="/contact" class="contact-cta-btn">Contact Us</a>
+        </div>
+      </div>
+    `;
+  }
+  
+  // Convert text value to numeric score (1-10)
   convertAIMetricToScore(value, metricType) {
-    if (!value) return 5; // 默认值
+    if (!value) return 5; // Default value
     
     switch(metricType) {
       case 'aiMentions':
-        // 从文本中提取数字，如 "约 15,000+ 次" -> 转换为1-10
+        // Extract number from text, e.g., "约 15,000+ 次" -> convert to 1-10
         const mentionsMatch = value.toString().match(/[\d,]+/);
         if (mentionsMatch) {
           const mentions = parseInt(mentionsMatch[0].replace(/,/g, ''));
-          // 根据提及次数转换为1-10的评分
+          // Convert mentions count to 1-10 score
           if (mentions >= 10000) return 10;
           if (mentions >= 5000) return 9;
           if (mentions >= 2000) return 8;
@@ -502,37 +447,37 @@ export default class AIScore {
         return 5;
         
       case 'aiCitations':
-        // 高频/中频/低频 -> 10/6/3
+        // High/Medium/Low frequency -> 10/6/3
         const citation = value.toString().toLowerCase();
-        if (citation.includes('高频') || citation.includes('high')) return 10;
-        if (citation.includes('中频') || citation.includes('medium')) return 6;
-        if (citation.includes('低频') || citation.includes('low')) return 3;
+        if (citation.includes('high')) return 10;
+        if (citation.includes('medium')) return 6;
+        if (citation.includes('low')) return 3;
         return 5;
         
       case 'knowledgeGraphCoverage':
-        // 高/中/低 -> 10/6/3
+        // High/Medium/Low -> 10/6/3
         const coverage = value.toString().toLowerCase();
-        if (coverage.includes('高') || coverage.includes('high')) return 10;
-        if (coverage.includes('中') || coverage.includes('medium')) return 6;
-        if (coverage.includes('低') || coverage.includes('low')) return 3;
+        if (coverage.includes('high')) return 10;
+        if (coverage.includes('medium')) return 6;
+        if (coverage.includes('low')) return 3;
         return 5;
         
       case 'realTimeRetrieval':
-        // 支持/部分支持/不支持 -> 10/6/3
+        // Support/Partial support/Not supported -> 10/6/3
         const retrieval = value.toString().toLowerCase();
-        if (retrieval.includes('支持') && !retrieval.includes('部分') && !retrieval.includes('不')) return 10;
-        if (retrieval.includes('部分支持') || retrieval.includes('partial')) return 6;
-        if (retrieval.includes('不支持') || retrieval.includes('not')) return 3;
+        if (retrieval.includes('support') && !retrieval.includes('partial') && !retrieval.includes('not')) return 10;
+        if (retrieval.includes('partial')) return 6;
+        if (retrieval.includes('not') || retrieval.includes('unsupported')) return 3;
         return 5;
         
       case 'multilingualSupport':
-        // 根据语言数量转换为1-10
+        // Convert language count to 1-10
         const langMatch = value.toString().match(/(\d+)/);
         if (langMatch) {
           const langCount = parseInt(langMatch[1]);
-          return Math.min(10, Math.max(1, langCount * 2)); // 每种语言2分，最多10分
+          return Math.min(10, Math.max(1, langCount * 2)); // 2 points per language, max 10
         }
-        // 如果没有数字，根据文本判断
+        // If no number found, judge by text
         const lang = value.toString().toLowerCase();
         if (lang.includes('5') || lang.includes('five')) return 10;
         if (lang.includes('4') || lang.includes('four')) return 8;
@@ -541,11 +486,11 @@ export default class AIScore {
         return 2;
         
       case 'aiAccuracy':
-        // 百分比转换为1-10，如 "85%" -> 8.5 -> 9
+        // Convert percentage to 1-10, e.g., "85%" -> 8.5 -> 9
         const accuracyMatch = value.toString().match(/(\d+)/);
         if (accuracyMatch) {
           const accuracy = parseInt(accuracyMatch[1]);
-          return Math.round(accuracy / 10); // 85% -> 8.5 -> 9
+          return Math.round(accuracy / 10); // 85% -> 8.5 -> 9 (round to nearest integer)
         }
         return 5;
         
@@ -554,7 +499,7 @@ export default class AIScore {
     }
   }
   
-  // 获取指标的原始显示值和状态
+  // Get metric's original display value and status
   getAIMetricDisplay(value, metricType) {
     if (!value) {
       return { displayValue: 'N/A', status: 'poor', score: 0 };
@@ -562,7 +507,7 @@ export default class AIScore {
     
     switch(metricType) {
       case 'aiMentions':
-        // 提取数字，显示原始值
+        // Extract number, display original value
         const mentionsMatch = value.toString().match(/[\d,]+/);
         if (mentionsMatch) {
           const mentions = parseInt(mentionsMatch[0].replace(/,/g, ''));
@@ -624,7 +569,7 @@ export default class AIScore {
     }
   }
   
-  // 渲染AI可见度指标（类似PageSpeed风格）
+  // Render AI visibility metrics (PageSpeed-like style)
   renderAIVisibilityRadar(data) {
     const wrapper = document.getElementById('aiVisibilityRadarWrapper');
     const radarContainer = document.getElementById('aiVisibilityRadarChart');
@@ -689,12 +634,12 @@ export default class AIScore {
     
     metrics.forEach(metric => {
       const metricInfo = this.getAIMetricDisplay(metric.value, metric.key);
-      const score = metricInfo.score; // 1-10的评分
+      const score = metricInfo.score; // 1-10 score
       
-      // 计算进度条分段（基于1-10的评分，映射到0-100%）
-      // 分段从左到右：0-33.3% (poor/红色), 33.3-66.6% (needs-improvement/橙色), 66.6-100% (good/绿色)
-      // 评分1-10映射到0-100%：score 1 = 0%, score 10 = 100%
-      // 数据越多越绿，所以高分在右边（绿色区域）
+      // Calculate progress bar segments (based on 1-10 score, mapped to 0-100%)
+      // Segments from left to right: 0-33.3% (poor/red), 33.3-66.6% (needs-improvement/orange), 66.6-100% (good/green)
+      // Score 1-10 mapped to 0-100%: score 1 = 0%, score 10 = 100%
+      // More data = greener, so high scores on the right (green area)
       const totalWidth = ((score - 1) / 9) * 100;
       
       let goodWidth = 0;
@@ -702,23 +647,23 @@ export default class AIScore {
       let poorWidth = 0;
       
       if (totalWidth <= 33.3) {
-        // 在poor区域（左边，红色）
+        // In poor area (left, red)
         poorWidth = totalWidth;
         needsImprovementWidth = 0;
         goodWidth = 0;
       } else if (totalWidth <= 66.6) {
-        // 在needs-improvement区域（中间，橙色）
-        poorWidth = 33.3; // 红色区域占满
-        needsImprovementWidth = totalWidth - 33.3; // 橙色区域到当前位置
+        // In needs-improvement area (middle, orange)
+        poorWidth = 33.3; // Red area full
+        needsImprovementWidth = totalWidth - 33.3; // Orange area to current position
         goodWidth = 0;
       } else {
-        // 在good区域（右边，绿色）
-        poorWidth = 33.3; // 红色区域占满
-        needsImprovementWidth = 33.3; // 橙色区域占满
-        goodWidth = totalWidth - 66.6; // 绿色区域到当前位置
+        // In good area (right, green)
+        poorWidth = 33.3; // Red area full
+        needsImprovementWidth = 33.3; // Orange area full
+        goodWidth = totalWidth - 66.6; // Green area to current position
       }
       
-      // 标记位置（基于1-10的评分，映射到0-100%）
+      // Marker position (based on 1-10 score, mapped to 0-100%)
       const markerPosition = totalWidth;
       
       html += `
@@ -756,20 +701,21 @@ export default class AIScore {
         segment.style.transition = 'width 0.5s ease';
       });
     }, 100);
+    
   }
 
-  // 渲染图表（纯CSS实现，不使用ECharts）
+  // Render charts (pure CSS implementation, no ECharts)
   renderCharts(data) {
-    // 竞品评分对比图（柱状图）
+    // Competitor scores comparison chart (bar chart)
     const chartContainer = document.getElementById('competitorScoresChart');
     if (!chartContainer) return;
     
-    // 准备数据：目标品牌 + 实际存在的竞品
+    // Prepare data: target brand + existing competitors
     const brands = [
       { name: data.brandName, score: data.overallScore }
     ];
     
-    // 只添加实际存在的竞品
+    // Only add existing competitors
     if (data.competitors && data.competitors.length > 0) {
       data.competitors.forEach(competitor => {
         if (competitor && competitor.name) {
@@ -781,7 +727,7 @@ export default class AIScore {
       });
     }
     
-    // 如果没有数据，显示提示
+    // If no data, show message
     if (brands.length === 0) {
       chartContainer.innerHTML = `<div style="text-align: center; padding: 60px; color: #6b7280;">${this.t.noData}</div>`;
       return;
@@ -789,7 +735,7 @@ export default class AIScore {
     
     let barsHtml = '';
     const maxScore = 100;
-    const colors = ['#667eea', '#10a37f', '#d97757', '#f59e0b', '#ef4444']; // 支持最多5个品牌
+    const colors = ['#667eea', '#10a37f', '#d97757', '#f59e0b', '#ef4444']; // Support up to 5 brands
     
     brands.forEach((brand, index) => {
       const score = brand.score;
@@ -810,110 +756,161 @@ export default class AIScore {
     
     chartContainer.innerHTML = `
       <div class="bar-chart">
-        <div class="bar-y-axis">
-          <span>100</span>
-          <span>75</span>
-          <span>50</span>
-          <span>25</span>
-          <span>0</span>
-        </div>
         <div class="bar-content">
           ${barsHtml}
         </div>
       </div>
     `;
     
-    // 添加动画效果：先设置宽度为0，然后动画到目标宽度
+    // Add animation: set width to 0 first, then animate to target width
     setTimeout(() => {
       const bars = chartContainer.querySelectorAll('.bar-fill');
       bars.forEach((bar, index) => {
         const percentage = bar.getAttribute('data-percentage');
         setTimeout(() => {
           bar.style.width = percentage + '%';
-        }, index * 100); // 错开动画时间，更有层次感
+        }, index * 100); // Stagger animation timing for better layering
       });
     }, 100);
     
-    // 可见度雷达图（用CSS实现，包含竞品对比）
+    // Visibility radar chart (CSS implementation, includes competitor comparison)
     const radarContainer = document.getElementById('visibilityRadarChart');
     if (!radarContainer) return;
     
-    // 准备品牌数据：目标品牌 + 竞品
+    // Prepare brand data: target brand + competitors
     const brandsForRadar = [];
     
-    // 添加目标品牌
+    console.log('=== Radar Chart Data Preparation ===');
+    console.log('Target brand:', data.brandName);
+    console.log('Visibility data:', data.visibility);
+    console.log('Competitors:', data.competitors);
+    
+    // Add target brand
     if (data.visibility) {
+      // Ensure target brand has the new 3 dimensions
+      const targetVisibility = { ...data.visibility };
+      // If new dimensions don't exist, map from old dimensions
+      if (!targetVisibility.aiCitations) {
+        targetVisibility.aiCitations = targetVisibility.onlinePresence || 5;
+      }
+      if (!targetVisibility.mediaImpact) {
+        targetVisibility.mediaImpact = targetVisibility.mediaCoverage || 5;
+      }
+      if (!targetVisibility.coverage) {
+        targetVisibility.coverage = targetVisibility.searchVolume || 5;
+      }
+      
+      // Ensure all values are valid numbers
+      targetVisibility.aiCitations = Number(targetVisibility.aiCitations) || 5;
+      targetVisibility.mediaImpact = Number(targetVisibility.mediaImpact) || 5;
+      targetVisibility.coverage = Number(targetVisibility.coverage) || 5;
+      
+      console.log('Target brand visibility data:', {
+        brandName: data.brandName,
+        original: data.visibility,
+        mapped: targetVisibility
+      });
+      
       brandsForRadar.push({
         name: data.brandName,
-        visibility: data.visibility,
+        visibility: targetVisibility,
         color: '#667eea'
       });
+      console.log('✓ Added target brand to radar:', data.brandName);
+    } else {
+      console.warn('✗ No visibility data for target brand:', data.brandName);
     }
     
-    // 添加竞品（最多2个）
+    // Add competitors (max 2)
     if (data.competitors && data.competitors.length > 0) {
       const competitorColors = ['#10a37f', '#d97757'];
       data.competitors.slice(0, 2).forEach((competitor, index) => {
+        console.log(`Processing competitor ${index}:`, competitor);
         if (competitor && competitor.name) {
-          // 如果竞品有visibility数据，使用它；否则基于aiScore生成模拟数据
+          // If competitor has visibility data, use it; otherwise generate simulated data based on aiScore
           let competitorVisibility = competitor.visibility;
           if (!competitorVisibility && competitor.aiScore) {
-            // 基于aiScore和竞品名称生成一致的可见度数据
-            const baseScore = competitor.aiScore / 10; // 转换为1-10范围
-            const hash1 = this.simpleHash(competitor.name + 'online');
+            // Generate consistent visibility data based on aiScore and competitor name
+            const baseScore = competitor.aiScore / 10; // Convert to 1-10 range
+            const hash1 = this.simpleHash(competitor.name + 'ai');
             const hash2 = this.simpleHash(competitor.name + 'media');
-            const hash3 = this.simpleHash(competitor.name + 'search');
-            const hash4 = this.simpleHash(competitor.name + 'social');
+            const hash3 = this.simpleHash(competitor.name + 'coverage');
             
             competitorVisibility = {
-              onlinePresence: Math.max(1, Math.min(10, Math.round(baseScore + (hash1 % 3) - 1))),
-              mediaCoverage: Math.max(1, Math.min(10, Math.round(baseScore * 0.9 + (hash2 % 3) - 1))),
-              searchVolume: Math.max(1, Math.min(10, Math.round(baseScore * 0.95 + (hash3 % 3) - 1))),
-              socialMedia: Math.max(1, Math.min(10, Math.round(baseScore * 0.85 + (hash4 % 3) - 1)))
+              aiCitations: Math.max(1, Math.min(10, Math.round(baseScore + (hash1 % 3) - 1))),
+              mediaImpact: Math.max(1, Math.min(10, Math.round(baseScore * 0.9 + (hash2 % 3) - 1))),
+              coverage: Math.max(1, Math.min(10, Math.round(baseScore * 0.95 + (hash3 % 3) - 1)))
             };
+            console.log(`Generated visibility for ${competitor.name}:`, competitorVisibility);
+          } else if (competitorVisibility) {
+            // Ensure competitor has the new 3 dimensions
+            if (!competitorVisibility.aiCitations) {
+              competitorVisibility.aiCitations = competitorVisibility.onlinePresence || 5;
+            }
+            if (!competitorVisibility.mediaImpact) {
+              competitorVisibility.mediaImpact = competitorVisibility.mediaCoverage || 5;
+            }
+            if (!competitorVisibility.coverage) {
+              competitorVisibility.coverage = competitorVisibility.searchVolume || 5;
+            }
+            // Ensure all values are valid numbers
+            competitorVisibility.aiCitations = Number(competitorVisibility.aiCitations) || 5;
+            competitorVisibility.mediaImpact = Number(competitorVisibility.mediaImpact) || 5;
+            competitorVisibility.coverage = Number(competitorVisibility.coverage) || 5;
+            console.log(`Using existing visibility for ${competitor.name}:`, competitorVisibility);
+          } else {
+            // No visibility data and no aiScore, use default
+            competitorVisibility = {
+              aiCitations: 5,
+              mediaImpact: 5,
+              coverage: 5
+            };
+            console.log(`Using default visibility for ${competitor.name}:`, competitorVisibility);
           }
           
-          if (competitorVisibility) {
-            brandsForRadar.push({
-              name: competitor.name,
-              visibility: competitorVisibility,
-              color: competitorColors[index] || '#6b7280'
-            });
-          }
+          brandsForRadar.push({
+            name: competitor.name,
+            visibility: competitorVisibility,
+            color: competitorColors[index] || '#6b7280'
+          });
+          console.log(`✓ Added competitor ${index} to radar:`, competitor.name);
+        } else {
+          console.warn(`✗ Skipping invalid competitor ${index}:`, competitor);
         }
       });
+    } else {
+      console.warn('✗ No competitors data');
     }
+    
+    console.log('Total brands for radar:', brandsForRadar.length);
+    console.log('Brands list:', brandsForRadar.map(b => b.name));
     
     if (brandsForRadar.length === 0) {
       radarContainer.innerHTML = `<div style="text-align: center; padding: 60px; color: #6b7280;">${this.t.noVisibilityData}</div>`;
       return;
     }
     
-    const labels = this.isEnglish ? [
-      'Online Presence',
-      'Media Coverage',
-      'Search Volume',
-      'Social Media'
-    ] : [
-      '在线存在感',
-      '媒体报道',
-      '搜索量',
-      '社交媒体'
+    // 3 dimensions: AI Citations, Media Impact, Coverage
+    const labels = [
+      'AI Citations',
+      'Media Impact',
+      'Coverage'
     ];
     
-    let radarHtml = '<div class="radar-chart">';
+    let radarHtml = '<div class="radar-chart-wrapper">';
+    radarHtml += '<div class="radar-chart">';
     
-    // 创建雷达图的网格
+    // Create radar chart grid
     radarHtml += '<svg class="radar-svg" viewBox="0 0 400 400">';
     
-    // 绘制网格线
+    // Draw grid lines
     for (let i = 1; i <= 5; i++) {
       const radius = (i / 5) * 150;
       radarHtml += `<circle cx="200" cy="200" r="${radius}" class="radar-grid" />`;
     }
     
-    // 绘制轴线
-    const axes = 4;
+    // Draw axes (3 axes for 3 dimensions)
+    const axes = 3;
     for (let i = 0; i < axes; i++) {
       const angle = (i * 360 / axes - 90) * Math.PI / 180;
       const x = 200 + 150 * Math.cos(angle);
@@ -921,78 +918,101 @@ export default class AIScore {
       radarHtml += `<line x1="200" y1="200" x2="${x}" y2="${y}" class="radar-axis" />`;
     }
     
-    // 为每个品牌绘制数据区域
+    // Draw data area for each brand
     brandsForRadar.forEach((brand, brandIndex) => {
       const visibilityData = brand.visibility;
-      const values = [
-        visibilityData.onlinePresence || 0,
-        visibilityData.mediaCoverage || 0,
-        visibilityData.searchVolume || 0,
-        visibilityData.socialMedia || 0
+      // Map to 3 dimensions: AI Citations, Media Impact, Coverage
+      let values = [
+        visibilityData.aiCitations || visibilityData.onlinePresence || 0,
+        visibilityData.mediaImpact || visibilityData.mediaCoverage || 0,
+        visibilityData.coverage || visibilityData.searchVolume || 0
       ];
       
-      // 绘制数据区域
+      // Ensure values are valid (at least 1 if any data exists)
+      const hasData = values.some(v => v > 0);
+      if (!hasData) {
+        console.warn(`No visibility data for brand: ${brand.name}`, visibilityData);
+        // If no data, set default values to make it visible
+        values = [5, 5, 5]; // Default to middle values
+      }
+      
+      // Debug log
+      console.log(`Rendering brand ${brandIndex}: ${brand.name}`, {
+        color: brand.color,
+        values: values,
+        visibilityData: visibilityData,
+        isMainBrand: brandIndex === 0
+      });
+      
+      // Draw data area
       let points = '';
+      const pointCoords = [];
       values.forEach((value, index) => {
         const angle = (index * 360 / axes - 90) * Math.PI / 180;
         const radius = (value / 10) * 150;
         const x = 200 + radius * Math.cos(angle);
         const y = 200 + radius * Math.sin(angle);
         points += `${x},${y} `;
+        pointCoords.push({ x, y, value, angle: (angle * 180 / Math.PI).toFixed(1) });
       });
       
-      const opacity = brandIndex === 0 ? 0.3 : 0.2; // 主品牌更明显
-      radarHtml += `<polygon points="${points}" class="radar-area" style="fill: ${brand.color}; fill-opacity: ${opacity}; stroke: ${brand.color}; stroke-width: 2;" />`;
+      console.log(`  Points for ${brand.name}:`, pointCoords);
       
-      // 绘制数据点
+      // Main brand (index 0) should be more visible
+      const isMainBrand = brandIndex === 0;
+      const fillOpacity = isMainBrand ? 0.4 : 0.3; // Increased opacity for better visibility
+      const strokeWidth = isMainBrand ? 3.5 : 3; // Increased stroke width
+      const pointRadius = isMainBrand ? 7 : 6; // Increased point size
+      
+      console.log(`  Drawing polygon for ${brand.name}:`, {
+        points: points.trim(),
+        fillOpacity,
+        strokeWidth,
+        color: brand.color
+      });
+      
+      radarHtml += `<polygon points="${points.trim()}" class="radar-area" style="fill: ${brand.color}; fill-opacity: ${fillOpacity}; stroke: ${brand.color}; stroke-width: ${strokeWidth};" />`;
+      
+      // Draw data points
       values.forEach((value, index) => {
         const angle = (index * 360 / axes - 90) * Math.PI / 180;
         const radius = (value / 10) * 150;
         const x = 200 + radius * Math.cos(angle);
         const y = 200 + radius * Math.sin(angle);
-        radarHtml += `<circle cx="${x}" cy="${y}" r="4" style="fill: ${brand.color}; stroke: white; stroke-width: 2;" />`;
+        radarHtml += `<circle cx="${x}" cy="${y}" r="${pointRadius}" style="fill: ${brand.color}; stroke: white; stroke-width: ${isMainBrand ? 3 : 2.5};" />`;
       });
     });
     
     radarHtml += '</svg>';
     
-    // 添加标签
+    // Add labels (only dimension names, no values)
     radarHtml += '<div class="radar-labels">';
-    if (brandsForRadar.length > 0) {
-      const firstBrand = brandsForRadar[0];
-      const firstValues = [
-        firstBrand.visibility.onlinePresence || 0,
-        firstBrand.visibility.mediaCoverage || 0,
-        firstBrand.visibility.searchVolume || 0,
-        firstBrand.visibility.socialMedia || 0
-      ];
+    labels.forEach((label, index) => {
+      const angle = (index * 360 / axes - 90) * Math.PI / 180;
+      const radius = 180;
+      const x = 200 + radius * Math.cos(angle);
+      const y = 200 + radius * Math.sin(angle);
       
-      firstValues.forEach((value, index) => {
-        const angle = (index * 360 / axes - 90) * Math.PI / 180;
-        const radius = 180;
-        const x = 200 + radius * Math.cos(angle);
-        const y = 200 + radius * Math.sin(angle);
-        
-        // 转换为百分比定位（基于400x400的viewBox）
-        const xPercent = (x / 400) * 100;
-        const yPercent = (y / 400) * 100;
-        
-        let labelClass = 'radar-label';
-        if (index === 0) labelClass += ' top';
-        else if (index === 1) labelClass += ' right';
-        else if (index === 2) labelClass += ' bottom';
-        else if (index === 3) labelClass += ' left';
-        
-        radarHtml += `
-          <div class="${labelClass}" style="left: ${xPercent}%; top: ${yPercent}%;">
-            <div class="radar-label-text">${labels[index]}</div>
-          </div>
-        `;
-      });
-    }
-    radarHtml += '</div>';
+      // Convert to percentage positioning (based on 400x400 viewBox)
+      const xPercent = (x / 400) * 100;
+      const yPercent = (y / 400) * 100;
+      
+      let labelClass = 'radar-label';
+      if (index === 0) labelClass += ' top';
+      else if (index === 1) labelClass += ' right';
+      else if (index === 2) labelClass += ' bottom';
+      
+      radarHtml += `
+        <div class="${labelClass}" style="left: ${xPercent}%; top: ${yPercent}%;">
+          <div class="radar-label-text">${label}</div>
+        </div>
+      `;
+    });
+    radarHtml += '</div>'; // Close radar-labels
     
-    // 添加图例
+    radarHtml += '</div>'; // Close radar-chart
+    
+    // Add legend at the bottom (brand names)
     radarHtml += '<div class="radar-legend">';
     brandsForRadar.forEach(brand => {
       radarHtml += `
@@ -1002,220 +1022,11 @@ export default class AIScore {
         </div>
       `;
     });
-    radarHtml += '</div>';
+    radarHtml += '</div>'; // Close radar-legend
     
-    radarHtml += '</div>';
+    radarHtml += '</div>'; // Close radar-chart-wrapper
     radarContainer.innerHTML = radarHtml;
   }
 
-  // 渲染新维度图表
-  renderDimensionCharts(data) {
-    const container = document.getElementById('dimensionChartsContainer');
-    if (!container) return;
-
-    // 检查是否有新维度数据
-    const hasData = data.customerEngagement || data.contentQuality || 
-                    data.trustworthiness || data.geographicReach;
-    
-    if (!hasData) {
-      container.style.display = 'none';
-      return;
-    }
-
-    container.style.display = 'block';
-
-    // 渲染用户参与度图表
-    this.renderCustomerEngagementChart(data.customerEngagement);
-    
-    // 渲染内容质量图表
-    this.renderContentQualityChart(data.contentQuality);
-    
-    // 渲染信任度图表
-    this.renderTrustworthinessChart(data.trustworthiness);
-    
-    // 渲染地理覆盖度图表
-    this.renderGeographicReachChart(data.geographicReach);
-  }
-
-  // 渲染用户参与度图表（柱状图）
-  renderCustomerEngagementChart(data) {
-    const container = document.getElementById('customerEngagementChart');
-    if (!container || !data) {
-      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
-      return;
-    }
-
-    // 解析平均评分（如 "4.5/5.0" -> 4.5）
-    let avgRating = 0;
-    if (data.averageRating) {
-      const ratingMatch = data.averageRating.toString().match(/(\d+\.?\d*)/);
-      if (ratingMatch) {
-        avgRating = parseFloat(ratingMatch[1]);
-      }
-    }
-
-    const metrics = [
-      { label: this.isEnglish ? 'Engagement Score' : '参与度评分', value: data.engagementScore || data.rating || 0, max: 10, color: '#667eea' },
-      { label: this.isEnglish ? 'Average Rating' : '平均评分', value: avgRating, max: 5, color: '#10a37f' },
-      { label: this.isEnglish ? 'Response Rate' : '回复率', value: parseFloat(data.responseRate) || 0, max: 100, color: '#d97757' },
-      { label: this.isEnglish ? 'Positive Rate' : '好评率', value: parseFloat(data.data?.positiveRate) || 0, max: 100, color: '#f59e0b' }
-    ];
-
-    let html = '<div class="dimension-bar-chart">';
-    metrics.forEach(metric => {
-      if (metric.value > 0) {
-        const percentage = (metric.value / metric.max) * 100;
-        html += `
-          <div class="dimension-bar-item">
-            <div class="dimension-bar-label">${metric.label}</div>
-            <div class="dimension-bar-wrapper">
-              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
-                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '%' : metric.max === 5 ? '/5.0' : '/10'}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    });
-    html += '</div>';
-    container.innerHTML = html;
-
-    // 添加动画
-    setTimeout(() => {
-      const bars = container.querySelectorAll('.dimension-bar-fill');
-      bars.forEach(bar => {
-        const percentage = bar.getAttribute('data-percentage');
-        bar.style.width = percentage + '%';
-      });
-    }, 100);
-  }
-
-  // 渲染内容质量图表
-  renderContentQualityChart(data) {
-    const container = document.getElementById('contentQualityChart');
-    if (!container || !data) {
-      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
-      return;
-    }
-
-    const metrics = [
-      { label: this.isEnglish ? 'Quality Score' : '质量评分', value: data.score || 0, max: 10, color: '#667eea' },
-      { label: this.isEnglish ? 'Diversity' : '多样性', value: data.diversity || 0, max: 10, color: '#10a37f' },
-      { label: this.isEnglish ? 'Freshness' : '新鲜度', value: data.freshness || 0, max: 10, color: '#d97757' },
-      { label: this.isEnglish ? 'SEO Optimization' : 'SEO优化度', value: data.data?.seoOptimization || 0, max: 100, color: '#f59e0b' }
-    ];
-
-    let html = '<div class="dimension-bar-chart">';
-    metrics.forEach(metric => {
-      if (metric.value > 0) {
-        const percentage = (metric.value / metric.max) * 100;
-        html += `
-          <div class="dimension-bar-item">
-            <div class="dimension-bar-label">${metric.label}</div>
-            <div class="dimension-bar-wrapper">
-              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
-                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : '/10'}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    });
-    html += '</div>';
-    container.innerHTML = html;
-
-    setTimeout(() => {
-      const bars = container.querySelectorAll('.dimension-bar-fill');
-      bars.forEach(bar => {
-        const percentage = bar.getAttribute('data-percentage');
-        bar.style.width = percentage + '%';
-      });
-    }, 100);
-  }
-
-  // 渲染信任度图表
-  renderTrustworthinessChart(data) {
-    const container = document.getElementById('trustworthinessChart');
-    if (!container || !data) {
-      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
-      return;
-    }
-
-    const metrics = [
-      { label: this.isEnglish ? 'Trust Score' : '信任度评分', value: data.score || 0, max: 10, color: '#667eea' },
-      { label: this.isEnglish ? 'Certifications' : '认证数量', value: data.certifications || 0, max: 10, color: '#10a37f' },
-      { label: this.isEnglish ? 'Awards' : '获奖数量', value: data.awards || 0, max: 20, color: '#d97757' },
-      { label: this.isEnglish ? 'Trust Score (100)' : '信任度评分(100)', value: data.data?.trustScore || 0, max: 100, color: '#f59e0b' }
-    ];
-
-    let html = '<div class="dimension-bar-chart">';
-    metrics.forEach(metric => {
-      if (metric.value > 0) {
-        const percentage = (metric.value / metric.max) * 100;
-        html += `
-          <div class="dimension-bar-item">
-            <div class="dimension-bar-label">${metric.label}</div>
-            <div class="dimension-bar-wrapper">
-              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
-                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : metric.max === 20 ? '个' : '/10'}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    });
-    html += '</div>';
-    container.innerHTML = html;
-
-    setTimeout(() => {
-      const bars = container.querySelectorAll('.dimension-bar-fill');
-      bars.forEach(bar => {
-        const percentage = bar.getAttribute('data-percentage');
-        bar.style.width = percentage + '%';
-      });
-    }, 100);
-  }
-
-  // 渲染地理覆盖度图表
-  renderGeographicReachChart(data) {
-    const container = document.getElementById('geographicReachChart');
-    if (!container || !data) {
-      if (container) container.innerHTML = `<div style="text-align: center; padding: 40px; color: #6b7280;">${this.t.noData}</div>`;
-      return;
-    }
-
-    const metrics = [
-      { label: this.isEnglish ? 'Domestic Score' : '国内市场评分', value: data.domesticScore || 0, max: 10, color: '#667eea' },
-      { label: this.isEnglish ? 'International Score' : '国际市场评分', value: data.internationalScore || 0, max: 10, color: '#10a37f' },
-      { label: this.isEnglish ? 'Cross-border E-commerce' : '跨境电商', value: data.data?.crossBorderEcommerce || 0, max: 100, color: '#d97757' }
-    ];
-
-    let html = '<div class="dimension-bar-chart">';
-    metrics.forEach(metric => {
-      if (metric.value > 0) {
-        const percentage = (metric.value / metric.max) * 100;
-        html += `
-          <div class="dimension-bar-item">
-            <div class="dimension-bar-label">${metric.label}</div>
-            <div class="dimension-bar-wrapper">
-              <div class="dimension-bar-fill" style="width: 0%; background: ${metric.color};" data-percentage="${percentage}">
-                <span class="dimension-bar-value">${metric.value}${metric.max === 100 ? '/100' : '/10'}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    });
-    html += '</div>';
-    container.innerHTML = html;
-
-    setTimeout(() => {
-      const bars = container.querySelectorAll('.dimension-bar-fill');
-      bars.forEach(bar => {
-        const percentage = bar.getAttribute('data-percentage');
-        bar.style.width = percentage + '%';
-      });
-    }, 100);
-  }
 }
 

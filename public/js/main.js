@@ -1,13 +1,19 @@
 import Common from './common.js'
 import AIScore from './aiScore.js'
+import Contact from './contact.js'
 
 class Globle {
   onReady() {
     this.initLazyLoad()
     this.initEvent()
     new Common()
-    // 初始化AI评分模块
-    this.aiScore = new AIScore()
+    // 根据页面路径初始化不同的模块
+    if (window.location.pathname === '/contact') {
+      this.contact = new Contact()
+    } else {
+      // 初始化AI评分模块
+      this.aiScore = new AIScore()
+    }
   }
 
   initLazyLoad() {

@@ -24,6 +24,9 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
     "mediaCoverage": 媒体报道评分(1-10的整数),
     "searchVolume": 搜索量评分(1-10的整数),
     "socialMedia": 社交媒体活跃度评分(1-10的整数),
+    "aiCitations": AI引用量评分(1-10的整数),
+    "mediaImpact": Media影响度评分(1-10的整数),
+    "coverage": 覆盖度评分(1-10的整数),
     "data": {
       "monthlySearchVolume": "月搜索量（具体数字，如：14,800次/月）",
       "seoScore": "SEO表现评分(0-100的整数)",
@@ -35,7 +38,23 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
       "realTimeRetrieval": "实时检索能力（AI能否实时检索到该品牌信息，如：支持/部分支持/不支持）",
       "multilingualSupport": "多语言AI支持（在不同语言的AI模型中的表现，如：5种语言/3种语言）",
       "aiAccuracy": "AI回答准确性（AI回答关于该品牌问题的准确性评分，如：85%）",
-      "indexedPlatforms": "已索引平台数（在多少个AI平台中被索引，如：5/5）"
+      "indexedPlatforms": "已索引平台数（在多少个AI平台中被索引，如：5/5）",
+      "monthlyCitations": "近一个月AI引用次数（具体数字，如：约 15,000+ 次）",
+      "websiteUrl": "官网地址（完整URL，如：https://www.example.com）",
+      "hasWebsite": true/false（AI是否收录官网）,
+      "socialMediaAccounts": [
+        {
+          "platform": "平台名称（如：Twitter、Facebook、LinkedIn、Instagram等）",
+          "url": "账号链接（完整URL）",
+          "followers": "粉丝数（具体数字，如：50,000人）"
+        }
+      ],
+      "blogInfo": {
+        "url": "最新博客文章链接（完整URL）",
+        "title": "最新博客文章标题",
+        "date": "发布日期（如：2024-01-15）"
+      },
+      "hasBlog": true/false（Blog是否被检索到）
     }
   },
   "customerEngagement": {
@@ -123,7 +142,10 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
         "onlinePresence": 在线存在感评分(1-10的整数),
         "mediaCoverage": 媒体报道评分(1-10的整数),
         "searchVolume": 搜索量评分(1-10的整数),
-        "socialMedia": 社交媒体活跃度评分(1-10的整数)
+        "socialMedia": 社交媒体活跃度评分(1-10的整数),
+        "aiCitations": AI引用量评分(1-10的整数),
+        "mediaImpact": Media影响度评分(1-10的整数),
+        "coverage": 覆盖度评分(1-10的整数)
       }
     },
     {
@@ -135,7 +157,10 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
         "onlinePresence": 在线存在感评分(1-10的整数),
         "mediaCoverage": 媒体报道评分(1-10的整数),
         "searchVolume": 搜索量评分(1-10的整数),
-        "socialMedia": 社交媒体活跃度评分(1-10的整数)
+        "socialMedia": 社交媒体活跃度评分(1-10的整数),
+        "aiCitations": AI引用量评分(1-10的整数),
+        "mediaImpact": Media影响度评分(1-10的整数),
+        "coverage": 覆盖度评分(1-10的整数)
       }
     }
   ]
@@ -338,11 +363,21 @@ function generateDefaultVisibilityData(brandName, platformResults) {
   const languageCount = indexedCount >= 4 ? '5种语言（英语、中文、西班牙语、法语、德语）' : indexedCount >= 2 ? '3种语言（英语、中文、西班牙语）' : '1-2种语言';
   const accuracy = Math.min(95, Math.max(70, Math.round(avgScore * 0.9 + (hash % 10))));
   
+  // Calculate 3 dimensions for radar chart: AI Citations, Media Impact, Coverage
+  const aiCitations = Math.min(10, Math.max(1, Math.round(avgScore / 10) + 1));
+  const mediaImpact = Math.min(10, Math.max(1, Math.round(avgScore / 10) - 1));
+  const coverage = Math.min(10, Math.max(1, Math.round(avgScore / 10)));
+  
   return {
-    onlinePresence: Math.min(10, Math.max(1, Math.round(avgScore / 10))),
-    mediaCoverage: Math.min(10, Math.max(1, Math.round(avgScore / 10) - 1)),
-    searchVolume: Math.min(10, Math.max(1, Math.round(avgScore / 10))),
+    // Keep old fields for backward compatibility
+    onlinePresence: aiCitations,
+    mediaCoverage: mediaImpact,
+    searchVolume: coverage,
     socialMedia: Math.min(10, Math.max(1, Math.round(avgScore / 10) - 2)),
+    // New 3 dimensions for radar chart
+    aiCitations: aiCitations,
+    mediaImpact: mediaImpact,
+    coverage: coverage,
     data: {
       indexedPlatforms: `${indexedCount}/${totalPlatforms}`,
       monthlySearchVolume: `${monthlySearchVolume.toLocaleString()}次/月`,
@@ -354,7 +389,30 @@ function generateDefaultVisibilityData(brandName, platformResults) {
       knowledgeGraphCoverage: knowledgeGraphLevel,
       realTimeRetrieval: realTimeSupport,
       multilingualSupport: languageCount,
-      aiAccuracy: `${accuracy}%`
+      aiAccuracy: `${accuracy}%`,
+      dailyCitations: `约 ${Math.round(aiMentions / 30).toLocaleString()}+ 次/天`,
+      exposure: citationLevel,
+      monthlyCitations: `约 ${aiMentions.toLocaleString()}+ 次`,
+      websiteUrl: `https://www.${brandName.toLowerCase().replace(/\s+/g, '')}.com`,
+      hasWebsite: indexedCount >= 3,
+      socialMediaAccounts: indexedCount >= 3 ? [
+        {
+          platform: 'Twitter',
+          url: `https://twitter.com/${brandName.toLowerCase().replace(/\s+/g, '')}`,
+          followers: `${Math.round((hash % 50000) + 10000).toLocaleString()}人`
+        },
+        {
+          platform: 'LinkedIn',
+          url: `https://www.linkedin.com/company/${brandName.toLowerCase().replace(/\s+/g, '-')}`,
+          followers: `${Math.round((hash % 30000) + 5000).toLocaleString()}人`
+        }
+      ] : [],
+      blogInfo: indexedCount >= 4 ? {
+        url: `https://www.${brandName.toLowerCase().replace(/\s+/g, '')}.com/blog/latest`,
+        title: `${brandName}最新动态与行业洞察`,
+        date: new Date(Date.now() - (hash % 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      } : null,
+      hasBlog: indexedCount >= 4
     }
   };
 }

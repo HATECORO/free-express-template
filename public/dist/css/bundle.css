@@ -235,6 +235,391 @@ body {
   border-top: 1px solid #e5e7eb;
 }
 
+/* 品牌概览卡片 - 简洁图标展示 */
+.brand-overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand-overview-card {
+  text-align: center;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.brand-overview-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.brand-overview-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.brand-overview-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.brand-overview-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.brand-overview-bar {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.brand-overview-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+/* 可见度卡片 - 简洁图标展示 */
+.visibility-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.visibility-card {
+  text-align: center;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.visibility-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.visibility-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.visibility-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.visibility-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.visibility-bar {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.visibility-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+/* 行业信息区域 */
+.industry-section {
+  margin-bottom: 32px;
+}
+
+.section-subtitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+}
+
+.industry-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.industry-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.industry-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.industry-icon {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.industry-content {
+  flex: 1;
+}
+
+.industry-label {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.industry-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* AI工具评分区域 */
+.ai-score-section {
+  margin-bottom: 32px;
+}
+
+.ai-performance-item {
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  margin-bottom: 16px;
+  transition: all 0.2s;
+}
+
+.ai-performance-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.ai-performance-item.active {
+  border-color: #10b981;
+  background: #f0fdf4;
+}
+
+.ai-performance-item.inactive {
+  border-color: #e5e7eb;
+  opacity: 0.8;
+}
+
+.ai-performance-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ai-performance-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.ai-performance-title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.ai-performance-status {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ai-performance-item.active .ai-performance-status {
+  background: #10b981;
+  color: white;
+}
+
+.ai-performance-item.inactive .ai-performance-status {
+  background: #e5e7eb;
+  color: #6b7280;
+}
+
+.ai-performance-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-top: 8px;
+}
+
+.ai-performance-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ai-performance-link {
+  color: #667eea;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  word-break: break-all;
+  transition: color 0.2s;
+}
+
+.ai-performance-link:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+
+.social-media-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.social-media-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.social-media-platform {
+  min-width: 80px;
+  font-weight: 600;
+  color: #1a1a1a;
+  font-size: 0.9375rem;
+}
+
+.social-media-link {
+  flex: 1;
+  color: #667eea;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  word-break: break-all;
+  transition: color 0.2s;
+}
+
+.social-media-link:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+
+.social-media-followers {
+  color: #6b7280;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.blog-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blog-title {
+  font-size: 0.9375rem;
+}
+
+.blog-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.blog-link:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+
+.blog-date {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+/* 联系CTA区域 */
+.contact-cta-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 2px solid #e5e7eb;
+}
+
+/* AI可见度指标容器内的联系CTA */
+.ai-visibility-radar-wrapper .contact-cta-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px solid #e5e7eb;
+}
+
+.contact-cta-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  color: white;
+}
+
+.contact-cta-icon {
+  font-size: 3rem;
+  flex-shrink: 0;
+}
+
+.contact-cta-content {
+  flex: 1;
+}
+
+.contact-cta-content h4 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.contact-cta-content p {
+  font-size: 1rem;
+  margin-bottom: 20px;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+.contact-cta-btn {
+  display: inline-block;
+  padding: 12px 32px;
+  background: white;
+  color: #667eea;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.contact-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
 .ai-visibility-radar-wrapper {
   margin-top: 48px;
   padding-top: 48px;
@@ -361,7 +746,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
   gap: 24px;
 }
@@ -431,19 +816,57 @@ body {
   font-size: 1.125rem;
   color: #6b7280;
   line-height: 1.7;
-  margin-bottom: 0;
+  margin-bottom: 12px;
   max-width: 800px;
 }
 
+.score-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.score-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.score-legend-text {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
 /* Brand Info Content (合并到overall-score-card中) */
-.overall-score-card .section-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #1a1a1a;
+.section-title-wrapper {
   margin-bottom: 32px;
   margin-top: 0;
   padding-bottom: 16px;
   border-bottom: 2px solid #f3f4f6;
+}
+
+.overall-score-card .section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.section-subtitle-note {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+  font-style: italic;
 }
 
 .brand-info-content {
@@ -616,12 +1039,20 @@ body {
 }
 
 .dimension-bar-label {
-  min-width: 140px;
-  max-width: 140px;
+  min-width: 100px;
+  max-width: 100px;
   font-size: 0.875rem;
   font-weight: 500;
   color: #1a1a1a;
   text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.dimension-bar-icon {
+  font-size: 1rem;
 }
 
 .dimension-bar-wrapper {
@@ -653,6 +1084,13 @@ body {
 }
 
 /* 雷达图样式 */
+.radar-chart-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .radar-chart {
   position: relative;
   width: 100%;
@@ -801,7 +1239,9 @@ body {
   justify-content: center;
   gap: 24px;
   margin-top: 24px;
+  padding-top: 20px;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .radar-legend-item {
@@ -825,7 +1265,9 @@ body {
 
 /* Metrics Section */
 .metrics-section {
-  margin-top: 40px;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #e5e7eb;
 }
 
 .metrics-title {
@@ -985,5 +1427,232 @@ body {
   }
   .chart-card {
     padding: 20px;
+  }
+}
+/* 联系页面样式 */
+.contact-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.contact-hero-section {
+  padding: 80px 0 60px;
+  text-align: center;
+}
+
+.contact-hero-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.contact-hero-subtitle {
+  font-size: 1.125rem;
+  color: #6b7280;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.contact-form-section {
+  padding: 60px 0;
+}
+
+.contact-form-container {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 40px;
+  margin-bottom: 60px;
+}
+
+.contact-info-card,
+.contact-form-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.contact-info-title,
+.contact-form-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 24px;
+}
+
+.contact-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.contact-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.contact-info-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.contact-info-content h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.contact-info-content a,
+.contact-info-content p {
+  font-size: 0.9375rem;
+  color: #667eea;
+  text-decoration: none;
+  margin: 0;
+}
+
+.contact-info-content a:hover {
+  text-decoration: underline;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.contact-submit-btn {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  align-self: flex-start;
+}
+
+.contact-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.contact-services-section {
+  padding: 60px 0;
+  background: #f9fafb;
+  border-radius: 16px;
+  margin-bottom: 60px;
+}
+
+.contact-services-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.services-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.service-card {
+  background: white;
+  padding: 32px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.service-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+
+.service-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.service-card p {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .contact-hero-title {
+    font-size: 2rem;
+  }
+  .contact-form-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .contact-info-card,
+  .contact-form-card {
+    padding: 24px;
+  }
+  .services-grid {
+    grid-template-columns: 1fr;
   }
 }

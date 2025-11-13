@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="{{#if isEnglish}}en{{else}}zh-CN{{/if}}">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="{{#if isEnglish}}AI Brand Visibility Score - Measure how well your brand is indexed across major AI platforms{{else}}AI品牌收录评分 - 检测您的品牌在各大AI平台中的收录情况{{/if}}">
+  <meta name="description" content="AI Brand Visibility Score - Measure how well your brand is indexed across major AI platforms">
   <title>{{title}}</title>
   <link rel="stylesheet" href="/dist/css/bundle.css">
 </head>
-<body data-lang="{{#if isEnglish}}en{{else}}zh{{/if}}">
+<body data-lang="en">
   {{> header}}
   
   {{{body}}}
@@ -23,14 +23,14 @@
       <script>
         window.onload = function() {
           let lastRefreshTime = 0;
-          const REFRESH_INTERVAL = 2000; // 2秒内的刷新间隔
+          const REFRESH_INTERVAL = 2000; // Refresh interval within 2 seconds
           
           const socket = io();
           socket.on('refresh', () => {
             const now = Date.now();
             const timeSinceLastRefresh = now - lastRefreshTime;
             
-            // 如果距离上次刷新已经超过2秒，才执行刷新
+            // Only refresh if more than 2 seconds have passed since last refresh
             if (timeSinceLastRefresh >= REFRESH_INTERVAL) {
               console.log('Received refresh signal. Reloading page...');
               lastRefreshTime = now;

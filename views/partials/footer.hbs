@@ -4,28 +4,42 @@
       <div class="footer-section">
         <h3 class="footer-title">AI SCORE</h3>
         <p class="footer-description">
-          {{#if isEnglish}}
-            Measure your brand's visibility across major AI platforms
-          {{else}}
-            检测您的品牌在各大AI平台中的收录情况
-          {{/if}}
+          Measure your brand's visibility across major AI platforms
         </p>
       </div>
       
       <div class="footer-section">
         <h4 class="footer-heading">
-          {{#if isEnglish}}Resources{{else}}资源{{/if}}
+          Contact Us
         </h4>
         <ul class="footer-links">
-          <li><a href="/docs">{{#if isEnglish}}Documentation{{else}}文档{{/if}}</a></li>
-          <li><a href="/api">{{#if isEnglish}}API{{else}}API接口{{/if}}</a></li>
-          <li><a href="/about">{{#if isEnglish}}About{{else}}关于{{/if}}</a></li>
+          <li>
+            <a href="mailto:contact@aiscore.com">
+              <span class="footer-link-icon">📧</span>
+              contact@aiscore.com
+            </a>
+          </li>
+          <li>
+            <span class="footer-link-icon">💬</span>
+            WeChat: AI-Score-Service
+          </li>
+          <li>
+            <a href="tel:+86-400-123-4567">
+              <span class="footer-link-icon">📱</span>
+              +86-400-123-4567
+            </a>
+          </li>
+          <li>
+            <a href="/contact" class="footer-contact-link">
+              Get Detailed Report
+            </a>
+          </li>
         </ul>
       </div>
       
       <div class="footer-section">
         <h4 class="footer-heading">
-          {{#if isEnglish}}Platforms{{else}}平台{{/if}}
+          Platforms
         </h4>
         <ul class="footer-links">
           <li>ChatGPT</li>
@@ -39,7 +53,7 @@
     
     <div class="footer-bottom">
       <p class="footer-copyright">
-        © <span id="currentYear"></span> AI SCORE. {{#if isEnglish}}All rights reserved.{{else}}保留所有权利。{{/if}}
+        © <span id="currentYear"></span> AI SCORE. All rights reserved.
       </p>
     </div>
     <script>
@@ -121,6 +135,29 @@
   .footer-links li:not(:has(a)) {
     color: #9ca3af;
     font-size: 0.875rem;
+  }
+
+  .footer-link-icon {
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 1rem;
+  }
+
+  .footer-contact-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff !important;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .footer-contact-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    color: #ffffff !important;
   }
 
   .footer-bottom {

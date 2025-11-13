@@ -1,82 +1,127 @@
 /**
- * 示例数据 - 使用用户提供的Renogy数据
+ * Sample data - using user-provided Renogy data
  */
 const RENOGY_SAMPLE_DATA = {
   brandInfo: {
     name: "Renogy",
-    industry: "太阳能产品",
+    industry: "Solar Products",
     popularity: 7,
-    description: "专注于离网和移动电源系统的太阳能充电解决方案提供商，总部位于美国加州，主要产品包括太阳能电池板、控制器、储能电池及配件。"
+    description: "A solar charging solutions provider specializing in off-grid and mobile power systems, headquartered in California, USA. Main products include solar panels, controllers, energy storage batteries, and accessories."
   },
   visibility: {
     onlinePresence: 8,
     mediaCoverage: 7,
     searchVolume: 7,
     socialMedia: 6,
+    // New 3 dimensions for radar chart - renogy excels in AI Citations but weaker in Media Impact
+    aiCitations: 9,  // Strong in AI citations
+    mediaImpact: 6,  // Weaker in media impact
+    coverage: 7,     // Moderate coverage
     data: {
-      monthlySearchVolume: "14,800次/月",
+      monthlySearchVolume: "14,800 searches/month",
       seoScore: 85,
-      websiteTraffic: "470,000-830,000次/月",
-      socialMediaFollowers: "93,400人",
-      aiMentions: "约 15,000+ 次",
-      aiCitations: "高频",
-      knowledgeGraphCoverage: "高",
-      realTimeRetrieval: "支持",
-      multilingualSupport: "5种语言（英语、中文、西班牙语、法语、德语）",
+      websiteTraffic: "470,000-830,000 visits/month",
+      socialMediaFollowers: "93,400 followers",
+      aiMentions: "Approximately 15,000+ mentions",
+      aiCitations: "High frequency",
+      knowledgeGraphCoverage: "High",
+      realTimeRetrieval: "Supported",
+      multilingualSupport: "5 languages",
       aiAccuracy: "85%",
-      indexedPlatforms: "5/5"
+      indexedPlatforms: "5/5",
+      dailyCitations: "Approximately 500+ citations/day",
+      exposure: "High frequency",
+      monthlyCitations: "Approximately 15,000+ citations",
+      websiteUrl: "https://www.renogy.com",
+      hasWebsite: true,
+      socialMediaAccounts: [
+        {
+          platform: "Twitter",
+          url: "https://twitter.com/renogy",
+          followers: "12,500 followers"
+        },
+        {
+          platform: "Facebook",
+          url: "https://www.facebook.com/renogy",
+          followers: "64,000 followers"
+        },
+        {
+          platform: "LinkedIn",
+          url: "https://www.linkedin.com/company/renogy",
+          followers: "8,200 followers"
+        },
+        {
+          platform: "Instagram",
+          url: "https://www.instagram.com/renogy",
+          followers: "29,400 followers"
+        }
+      ],
+      blogInfo: {
+        url: "https://www.renogy.com/blog/solar-power-solutions-2024",
+        title: "2024 Off-Grid Solar Solutions Trends and Innovations",
+        date: "2024-01-15"
+      },
+      hasBlog: true
     }
   },
   aiPlatforms: {
     chatgpt: {
       likelyIndexed: true,
       confidence: 85,
-      reason: "Renogy 拥有多语言官网（US、UK）、活跃电商渠道（Amazon、eBay）与大量测评内容；其品牌名独特，模型训练数据中可见度高。"
+      reason: "Renogy has multilingual official websites (US, UK), active e-commerce channels (Amazon, eBay), and extensive review content. The brand name is distinctive with high visibility in model training data."
     },
     claude: {
       likelyIndexed: true,
       confidence: 80,
-      reason: "Claude 依赖公共网页与新闻语料，Renogy 在能源与消费电子类网站中频繁出现。"
+      reason: "Claude relies on public web pages and news corpora. Renogy frequently appears on energy and consumer electronics websites."
     },
     gemini: {
       likelyIndexed: true,
       confidence: 90,
-      reason: "Google 系列模型直接爬取自家索引，Renogy 在 Google 搜索中有稳定首页排名。"
+      reason: "Google's models directly crawl their own index. Renogy has stable first-page rankings in Google search results."
     },
     perplexity: {
       likelyIndexed: true,
       confidence: 85,
-      reason: "Perplexity 使用实时网络检索，Renogy 的官网和主要电商店铺均可直接访问和引用。"
+      reason: "Perplexity uses real-time web retrieval. Renogy's official website and major e-commerce stores can be directly accessed and referenced."
     },
     copilot: {
       likelyIndexed: true,
       confidence: 75,
-      reason: "Bing 索引收录充分，Renogy 在微软生态中有产品结果和知识卡展示，因此 Copilot 能识别。"
+      reason: "Bing indexing is comprehensive. Renogy has product results and knowledge card displays in Microsoft's ecosystem, enabling Copilot recognition."
     }
   },
   competitors: [
     {
       name: "Goal Zero",
-      industry: "太阳能产品",
+      industry: "Solar Products",
       aiScore: 82,
-      description: "便携式太阳能电源解决方案提供商，主要产品包括便携式太阳能电池板和电源站。",
+      description: "A portable solar power solutions provider, main products include portable solar panels and power stations.",
       visibility: {
         onlinePresence: 8,
         mediaCoverage: 7,
         searchVolume: 7,
-        socialMedia: 6
+        socialMedia: 6,
+        // New 3 dimensions for radar chart - Goal Zero strong in Media Impact but weaker in AI Citations
+        aiCitations: 6,  // Weaker in AI citations
+        mediaImpact: 8,  // Strong in media impact
+        coverage: 7      // Moderate coverage
       }
     },
     {
       name: "Jackery",
-      industry: "太阳能产品",
+      industry: "Solar Products",
       aiScore: 88,
-      description: "便携式电源和太阳能解决方案品牌，专注于户外和应急电源产品。",
+      description: "A portable power and solar solutions brand, focusing on outdoor and emergency power products.",
       visibility: {
         onlinePresence: 9,
         mediaCoverage: 8,
         searchVolume: 8,
-        socialMedia: 7
+        socialMedia: 7,
+        // New 3 dimensions for radar chart - Jackery strong in Coverage but moderate in others
+        aiCitations: 7,  // Moderate AI citations
+        mediaImpact: 7,  // Moderate media impact
+        coverage: 9      // Strong coverage
       }
     }
   ],
@@ -87,10 +132,10 @@ const RENOGY_SAMPLE_DATA = {
     responseRate: "85%",
     engagementScore: 8,
     data: {
-      totalReviews: "12,500条评论",
+      totalReviews: "12,500 reviews",
       positiveRate: "92%",
-      responseTime: "24小时内",
-      interactionFrequency: "每日发布2-3条内容"
+      responseTime: "Within 24 hours",
+      interactionFrequency: "2-3 posts daily"
     }
   },
   contentQuality: {
@@ -98,9 +143,9 @@ const RENOGY_SAMPLE_DATA = {
     diversity: 8,
     freshness: 7,
     data: {
-      contentVolume: "每月发布50篇文章",
-      contentTypes: "5种类型（文章、视频、图片、白皮书、案例研究等）",
-      updateFrequency: "每周更新5次",
+      contentVolume: "50 articles published monthly",
+      contentTypes: "5 types (articles, videos, images, white papers, case studies, etc.)",
+      updateFrequency: "5 updates per week",
       qualityScore: 85,
       seoOptimization: 82
     }
@@ -110,28 +155,28 @@ const RENOGY_SAMPLE_DATA = {
     certifications: 5,
     awards: 12,
     data: {
-      certificationList: "ISO 9001、CE认证、FCC认证、RoHS认证、UL认证",
-      awardList: "行业最佳品牌奖、创新产品奖、用户满意度奖等12个奖项",
-      yearsInBusiness: "15年",
+      certificationList: "ISO 9001, CE Certification, FCC Certification, RoHS Certification, UL Certification",
+      awardList: "Industry Best Brand Award, Innovative Product Award, Customer Satisfaction Award, and 12 other awards",
+      yearsInBusiness: "15 years",
       trustScore: 90,
-      verificationStatus: "已认证"
+      verificationStatus: "Verified"
     }
   },
   geographicReach: {
     domesticScore: 8,
     internationalScore: 9,
     data: {
-      domesticMarkets: "覆盖全国30个省市",
-      internationalMarkets: "覆盖50个国家",
+      domesticMarkets: "Covering 30 provinces and cities nationwide",
+      internationalMarkets: "Covering 50 countries",
       crossBorderEcommerce: 88,
-      marketCoverage: "北美市场覆盖率85%",
-      distributionChannels: "15个主要渠道"
+      marketCoverage: "85% market coverage in North America",
+      distributionChannels: "15 major channels"
     }
   }
 };
 
 /**
- * 获取示例数据
+ * Get sample data
  */
 function getSampleData(brandName) {
   const normalizedName = brandName.toLowerCase().trim();
