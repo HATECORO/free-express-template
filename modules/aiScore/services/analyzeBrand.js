@@ -1,6 +1,5 @@
 const { _res } = require('@middleware/errorHandler');
 const { 
-  analyzeBrandWithGPT, 
   generatePlatformDataFromAnalysis,
   generateDefaultPlatformData,
   generateDefaultCompetitors,
@@ -11,19 +10,25 @@ const {
   generateDefaultGeographicReach
 } = require('./brandAnalyzer');
 const { getSampleData } = require('./sampleData');
+const { createAdapterFromEnv, createAdapter, ADAPTER_TYPES } = require('../adapters');
 
 /**
  * 分析品牌在各大AI平台中的收录情况
  * 
  * 策略说明：
- * 1. 优先使用GPT分析品牌（如果配置了API密钥）
- * 2. 基于GPT的分析结果，智能估算各平台的收录情况
- * 3. 如果没有GPT API密钥，使用基于品牌名称的模拟数据
+ * 1. 优先检查是否有示例数据
+ * 2. 使用AI平台分析品牌（支持OpenAI、DeepSeek等，可通过请求参数指定）
+ * 3. 如果没有配置AI平台API密钥，使用基于品牌名称的模拟数据
  * 
  * 优势：
- * - 只需一个API密钥（GPT），成本可控
+ * - 支持多种AI平台（OpenAI、DeepSeek等），可灵活切换
+ * - 统一的数据模型，确保不同AI平台返回相同格式
  * - 基于真实AI分析，结果更准确
  * - 智能估算各平台情况，无需调用所有平台API
+ * 
+ * 请求参数：
+ * - brandName: 品牌名称（必需）
+ * - aiProvider: AI平台类型（可选，'openai' | 'deepseek'，默认从环境变量自动选择）
  * 
  * @param {Object} req - Express请求对象
  * @param {Object} res - Express响应对象
@@ -31,7 +36,7 @@ const { getSampleData } = require('./sampleData');
  */
 const analyzeBrand = async (req, res, next) => {
   try {
-    const { brandName } = req.body;
+    const { brandName, aiProvider } = req.body;
     
     if (!brandName || typeof brandName !== 'string' || brandName.trim().length === 0) {
       return _res['400'](res, null, 'api.common.invalid_params', {
@@ -41,10 +46,9 @@ const analyzeBrand = async (req, res, next) => {
     }
 
     const trimmedBrandName = brandName.trim();
-    const apiKey = process.env.OPENAI_API_KEY;
     
     let platformResults;
-    let analysisMethod = 'simulation'; // 'gpt' 或 'simulation' 或 'sample'
+    let analysisMethod = 'simulation'; // 'openai' | 'deepseek' | 'simulation' | 'sample'
     let brandInfo = null;
     let visibility = null;
     let competitors = [];
@@ -67,25 +71,63 @@ const analyzeBrand = async (req, res, next) => {
       trustworthiness = sampleData.trustworthiness || null;
       geographicReach = sampleData.geographicReach || null;
     }
-    // 使用GPT分析（如果有API key）
-    else if (apiKey) {
+    // 使用AI平台分析（如果配置了API key）
+    else {
       try {
-        console.log(`Analyzing brand "${trimmedBrandName}" with GPT...`);
-        const gptAnalysis = await analyzeBrandWithGPT(trimmedBrandName, apiKey);
-        platformResults = generatePlatformDataFromAnalysis(trimmedBrandName, gptAnalysis);
-        analysisMethod = 'gpt';
-        // 保存GPT分析的详细信息
-        brandInfo = gptAnalysis.brandInfo || null;
-        visibility = gptAnalysis.visibility || null;
-        competitors = gptAnalysis.competitors || [];
-        customerEngagement = gptAnalysis.customerEngagement || null;
-        contentQuality = gptAnalysis.contentQuality || null;
-        trustworthiness = gptAnalysis.trustworthiness || null;
-        geographicReach = gptAnalysis.geographicReach || null;
-        console.log(`GPT analysis completed for "${trimmedBrandName}"`);
+        // 创建AI适配器
+        let adapter;
+        if (aiProvider) {
+          // 如果指定了AI平台，尝试创建该平台的适配器
+          const apiKey = aiProvider === ADAPTER_TYPES.OPENAI 
+            ? process.env.OPENAI_API_KEY 
+            : aiProvider === ADAPTER_TYPES.DEEPSEEK 
+            ? process.env.DEEPSEEK_API_KEY 
+            : null;
+          
+          if (!apiKey) {
+            throw new Error(`${aiProvider} API key is not configured`);
+          }
+          
+          adapter = createAdapter(aiProvider, {
+            apiKey,
+            baseUrl: aiProvider === ADAPTER_TYPES.DEEPSEEK 
+              ? process.env.DEEPSEEK_API_BASE_URL || 'https://api.deepseek.com'
+              : process.env.OPENAI_API_BASE_URL || 'https://api.openai.com'
+          });
+          analysisMethod = aiProvider;
+        } else {
+          // 从环境变量自动选择可用的适配器
+          adapter = createAdapterFromEnv();
+          if (adapter) {
+            // 根据适配器名称确定方法名称
+            const adapterName = adapter.getAdapterName().toLowerCase();
+            analysisMethod = adapterName === 'openai' ? 'openai' : 
+                           adapterName === 'deepseek' ? 'deepseek' : 
+                           adapterName;
+          }
+        }
+        
+        if (adapter) {
+          const adapterName = adapter.getAdapterName();
+          console.log(`Analyzing brand "${trimmedBrandName}" with ${adapterName}...`);
+          const aiAnalysis = await adapter.analyzeBrand(trimmedBrandName);
+          platformResults = generatePlatformDataFromAnalysis(trimmedBrandName, aiAnalysis);
+          
+          // 保存AI分析的详细信息
+          brandInfo = aiAnalysis.brandInfo || null;
+          visibility = aiAnalysis.visibility || null;
+          competitors = aiAnalysis.competitors || [];
+          customerEngagement = aiAnalysis.customerEngagement || null;
+          contentQuality = aiAnalysis.contentQuality || null;
+          trustworthiness = aiAnalysis.trustworthiness || null;
+          geographicReach = aiAnalysis.geographicReach || null;
+          console.log(`${adapterName} analysis completed for "${trimmedBrandName}"`);
+        } else {
+          throw new Error('No AI provider configured');
+        }
       } catch (error) {
-        console.warn(`GPT analysis failed, falling back to simulation:`, error.message);
-        // GPT分析失败，回退到模拟数据
+        console.warn(`AI analysis failed, falling back to simulation:`, error.message);
+        // AI分析失败，回退到模拟数据
         platformResults = generateDefaultPlatformData(trimmedBrandName);
         competitors = generateDefaultCompetitors(trimmedBrandName);
         visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);
@@ -94,9 +136,11 @@ const analyzeBrand = async (req, res, next) => {
         trustworthiness = generateDefaultTrustworthiness(trimmedBrandName, platformResults);
         geographicReach = generateDefaultGeographicReach(trimmedBrandName, platformResults);
       }
-    } else {
-      // 没有API密钥，使用模拟数据
-      console.log(`No API key configured, using simulation for "${trimmedBrandName}"`);
+    }
+    
+    // 如果没有获取到AI分析结果，使用模拟数据
+    if (!platformResults) {
+      console.log(`No AI provider configured, using simulation for "${trimmedBrandName}"`);
       platformResults = generateDefaultPlatformData(trimmedBrandName);
       competitors = generateDefaultCompetitors(trimmedBrandName);
       visibility = generateDefaultVisibilityData(trimmedBrandName, platformResults);

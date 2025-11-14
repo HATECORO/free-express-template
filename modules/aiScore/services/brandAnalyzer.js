@@ -328,10 +328,10 @@ function generateDefaultCompetitors(brandName) {
     const score = (competitorHash % 30) + 70; // 70-100之间的分数
     
     competitors.push({
-      name: `竞品${i}`,
-      industry: '相关行业',
+      name: `Competitor ${i}`,
+      industry: 'Related Industry',
       aiScore: score,
-      description: `这是基于品牌名称生成的模拟竞品${i}数据`
+      description: `This is a simulated competitor ${i} data generated based on the brand name`
     });
   }
   
@@ -357,10 +357,10 @@ function generateDefaultVisibilityData(brandName, platformResults) {
   const socialMediaFollowers = Math.round((hash % 100000) + 10000);
   const seoScore = Math.min(100, Math.max(50, Math.round(avgScore * 0.9 + (hash % 20))));
   
-  const citationLevel = avgScore >= 80 ? '高频' : avgScore >= 60 ? '中频' : '低频';
-  const knowledgeGraphLevel = indexedCount >= 4 ? '高' : indexedCount >= 2 ? '中' : '低';
-  const realTimeSupport = indexedCount >= 3 ? '支持' : indexedCount >= 1 ? '部分支持' : '不支持';
-  const languageCount = indexedCount >= 4 ? '5种语言（英语、中文、西班牙语、法语、德语）' : indexedCount >= 2 ? '3种语言（英语、中文、西班牙语）' : '1-2种语言';
+  const citationLevel = avgScore >= 80 ? 'HIGH' : avgScore >= 60 ? 'MEDIUM' : 'LOW';
+  const knowledgeGraphLevel = indexedCount >= 4 ? 'HIGH' : indexedCount >= 2 ? 'MEDIUM' : 'LOW';
+  const realTimeSupport = indexedCount >= 3 ? 'SUPPORTED' : indexedCount >= 1 ? 'PARTIALLY SUPPORTED' : 'NOT SUPPORTED';
+  const languageCount = indexedCount >= 4 ? '5 languages (English, Chinese, Spanish, French, German)' : indexedCount >= 2 ? '3 languages (English, Chinese, Spanish)' : '1-2 languages';
   const accuracy = Math.min(95, Math.max(70, Math.round(avgScore * 0.9 + (hash % 10))));
   
   // Calculate 3 dimensions for radar chart: AI Citations, Media Impact, Coverage

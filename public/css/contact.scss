@@ -34,22 +34,21 @@
 }
 
 .contact-form-container {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 40px;
+  display: flex;
+  justify-content: center;
   margin-bottom: 60px;
 }
 
-.contact-info-card,
-.contact-form-card {
+.contact-info-card {
   background: white;
   border-radius: 16px;
   padding: 32px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  max-width: 600px;
+  width: 100%;
 }
 
-.contact-info-title,
-.contact-form-title {
+.contact-info-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: #1a1a1a;
@@ -90,63 +89,6 @@
 
 .contact-info-content a:hover {
   text-decoration: underline;
-}
-
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-group label {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #1a1a1a;
-}
-
-.form-group input,
-.form-group textarea {
-  padding: 12px 16px;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 0.9375rem;
-  font-family: inherit;
-  transition: border-color 0.2s;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #667eea;
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
-.contact-submit-btn {
-  padding: 14px 32px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  align-self: flex-start;
-}
-
-.contact-submit-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
 .contact-services-section {
@@ -214,13 +156,7 @@
     font-size: 2rem;
   }
 
-  .contact-form-container {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .contact-info-card,
-  .contact-form-card {
+  .contact-info-card {
     padding: 24px;
   }
 
