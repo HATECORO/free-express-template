@@ -25,4 +25,22 @@ router.get('/contact', function(req, res, next) {
   });
 });
 
+/* GET login page. */
+router.get('/login', function(req, res, next) {
+  res.render('login', {
+    _process: req._process,
+    title: 'Login - AI Score',
+    isEnglish: true
+  });
+});
+
+/* GET register page. */
+router.get('/register', function(req, res, next) {
+  res.render('register', {
+    _process: req._process,
+    title: 'Register - AI Score',
+    isEnglish: true
+  });
+});
+
 module.exports = router; 

@@ -1027,6 +1027,23 @@
             "forbidden": "Access forbidden",
             "email_required": "Email address is required"
         },
+        "auth": {
+            "params_required": "Required parameters are missing: {field}",
+            "user_exists": "User already exists",
+            "invalid_email": "Invalid email format",
+            "weak_password": "Password does not meet requirements",
+            "register_success": "Registration successful",
+            "invalid_credentials": "Invalid username or password",
+            "account_locked": "Account is locked. Please try again later",
+            "account_banned": "Account has been banned",
+            "login_success": "Login successful",
+            "unauthorized": "Unauthorized access",
+            "user_not_found": "User not found",
+            "no_token": "No authentication token provided",
+            "invalid_token": "Invalid or expired token",
+            "auth_failed": "Authentication failed",
+            "email_verified": "Email verified successfully"
+        },
         "shopify": {
             "tracking_not_found": "Tracking information not found",
             "order_not_found": "Order information not found",
