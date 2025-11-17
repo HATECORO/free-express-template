@@ -68,16 +68,21 @@ const analyzeBrand = async (req, res, next) => {
     }
     
     // 检查使用配额
+    console.log('[AnalyzeBrand] Checking quota before analysis:', { userId, ipAddress, hasUserAgent: !!userAgent });
     quotaCheckResult = await checkUsageQuota({
       userId,
       ipAddress,
       userAgent
     });
     
+    console.log('[AnalyzeBrand] Quota check result:', quotaCheckResult);
+    
     if (!quotaCheckResult.canUse) {
+      console.log('[AnalyzeBrand] Quota check failed, returning 403:', quotaCheckResult);
       return _res['403'](res, 'api.analysis.quota_exceeded', {
         message: quotaCheckResult.message,
-        remainingQuota: quotaCheckResult.remainingQuota
+        remainingQuota: quotaCheckResult.remainingQuota,
+        isLoggedIn: quotaCheckResult.isLoggedIn || false
       });
     }
     

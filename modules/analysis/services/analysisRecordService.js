@@ -46,15 +46,19 @@ function hashUserAgent(userAgent) {
  */
 const checkUsageQuota = async ({ userId = null, ipAddress = null, userAgent = null }) => {
   try {
+    console.log('[Quota Check] Starting quota check:', { userId, ipAddress, userAgent: userAgent ? 'provided' : 'missing' });
     let quota = null;
     let quotaId = null;
 
     if (userId) {
       // 登录用户：根据用户ID查找配额
+      console.log('[Quota Check] Checking quota for logged in user:', userId);
       const quotaResult = await queryMysql(mysql.userUsageQuota.findByUserId, [userId]);
+      console.log('[Quota Check] Quota result for user:', quotaResult);
       if (quotaResult && quotaResult.length > 0) {
         quota = quotaResult[0];
         quotaId = quota.id;
+        console.log('[Quota Check] Found existing quota:', { id: quota.id, total: quota.total_quota, used: quota.used_count, remaining: quota.remaining_quota });
       } else {
         // 创建新用户的配额记录
         const createResult = await executeTransaction(async (connection) => {
@@ -82,11 +86,13 @@ const checkUsageQuota = async ({ userId = null, ipAddress = null, userAgent = nu
     } else {
       // 未登录用户：根据IP和UserAgent查找配额
       const userAgentHash = hashUserAgent(userAgent);
+      console.log('[Quota Check] Checking quota for guest user:', { ipAddress, userAgentHash: userAgentHash ? 'provided' : 'missing' });
       const quotaResult = await queryMysql(mysql.userUsageQuota.findByIpAndUserAgent, [ipAddress, userAgentHash]);
-      
+      console.log('[Quota Check] Quota result for guest:', quotaResult);
       if (quotaResult && quotaResult.length > 0) {
         quota = quotaResult[0];
         quotaId = quota.id;
+        console.log('[Quota Check] Found existing quota for guest:', { id: quota.id, total: quota.total_quota, used: quota.used_count, remaining: quota.remaining_quota });
       } else {
         // 创建未登录用户的配额记录
         const createResult = await executeTransaction(async (connection) => {
@@ -147,16 +153,27 @@ const checkUsageQuota = async ({ userId = null, ipAddress = null, userAgent = nu
     }
 
     const remainingQuota = quota.remaining_quota !== null ? quota.remaining_quota : quota.total_quota - quota.used_count;
+    console.log('[Quota Check] Calculated remaining quota:', { 
+      remaining_quota: quota.remaining_quota, 
+      total_quota: quota.total_quota, 
+      used_count: quota.used_count,
+      calculated: remainingQuota 
+    });
     
     if (remainingQuota <= 0) {
+      console.log('[Quota Check] Quota exceeded, denying access');
       return {
         canUse: false,
         remainingQuota: 0,
         quotaId: quotaId,
-        message: userId ? 'You have reached your analysis limit. Please upgrade your account for more.' : 'You have reached the free analysis limit. Please login or register for more.'
+        isLoggedIn: !!userId,
+        message: userId 
+          ? 'You have reached your analysis limit (100 uses). Please contact us for more quota.' 
+          : 'You have reached the free analysis limit. Please login or register to get more uses.'
       };
     }
 
+    console.log('[Quota Check] Quota available, allowing access');
     return {
       canUse: true,
       remainingQuota: remainingQuota,

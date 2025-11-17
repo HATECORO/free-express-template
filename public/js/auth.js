@@ -108,7 +108,7 @@ class Auth {
         // 显示成功消息
         this.showMessage(messageDiv, 'Login successful! Redirecting...', 'success');
 
-        // 延迟跳转
+        // 延迟跳转（跳转后会自动更新导航栏）
         setTimeout(() => {
           window.location.href = '/';
         }, 1000);

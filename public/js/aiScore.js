@@ -88,6 +88,11 @@ export default class AIScore {
     const searchBtn = form.querySelector('.search-btn');
     const originalBtnText = searchBtn ? searchBtn.innerHTML : '';
     
+    // Track if user has used guest quota (for unlogged users)
+    // Check both sessionStorage and localStorage for persistence
+    this.guestQuotaUsed = sessionStorage.getItem('guest_quota_used') === 'true' || 
+                          localStorage.getItem('guest_quota_used') === 'true';
+    
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -95,6 +100,21 @@ export default class AIScore {
       if (!brandName) {
         alert(this.t.enterBrand);
         return;
+      }
+      
+      // Check if user is logged in
+      const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+      
+      // If user is not logged in, check if guest quota was used
+      if (!token) {
+        // Check both sessionStorage and localStorage for guest quota status
+        const guestQuotaUsed = sessionStorage.getItem('guest_quota_used') === 'true' || 
+                               localStorage.getItem('guest_quota_used') === 'true';
+        
+        if (guestQuotaUsed) {
+          this.showQuotaExceededModal(false, 'You have reached the free analysis limit. Please login or register to get more uses.');
+          return;
+        }
       }
       
       // Show loading state
@@ -108,6 +128,13 @@ export default class AIScore {
         // Call API
         const data = await this.analyzeBrand(brandName);
         
+        // If request succeeded and user is not logged in, mark guest quota as used
+        if (!token) {
+          this.guestQuotaUsed = true;
+          sessionStorage.setItem('guest_quota_used', 'true');
+          localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
+        }
+        
         // Render results
         this.renderOverallScore(data);
         // Render AI Visibility Metrics first, then brand info
@@ -120,6 +147,17 @@ export default class AIScore {
         this.hideLoading();
       } catch (error) {
         console.error('Analysis error:', error);
+        
+        // Check if it's a quota exceeded error
+        if (error.message && error.message.includes('quota') || error.message.includes('limit')) {
+          // If user is not logged in and got quota error, mark as used
+          if (!token) {
+            this.guestQuotaUsed = true;
+            sessionStorage.setItem('guest_quota_used', 'true');
+            localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
+          }
+        }
+        
         this.showError(error.message || this.t.analysisFailed);
       } finally {
         if (searchBtn) {
@@ -127,6 +165,22 @@ export default class AIScore {
           searchBtn.innerHTML = originalBtnText;
         }
       }
+    });
+    
+    // Listen for logout event to reset guest quota tracking
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'auth_token' && !e.newValue) {
+        // Token was removed (logout), but we can't detect this from same tab
+        // So we'll check on each form submit
+      }
+    });
+    
+    // Also listen for custom logout event
+    document.addEventListener('userLoggedOut', () => {
+      // When user logs out, check if they have already used guest quota
+      // If they have, they should not be able to use it again
+      // We keep the guestQuotaUsed flag to prevent abuse
+      // The backend will also check quota based on IP+UserAgent
     });
   }
   
@@ -168,7 +222,30 @@ export default class AIScore {
       const result = await response.json();
       
       if (!response.ok || result.code !== 200) {
+        // Check if it's a quota exceeded error
+        if (result.code === 403 && result.data && result.data.isLoggedIn !== undefined) {
+          const isLoggedIn = result.data.isLoggedIn;
+          const errorMessage = result.data.message || result.msg;
+          
+          // If user is not logged in and got quota error, mark guest quota as used
+          if (!token && !isLoggedIn) {
+            this.guestQuotaUsed = true;
+            sessionStorage.setItem('guest_quota_used', 'true');
+            localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
+          }
+          
+          // Show quota exceeded modal
+          this.showQuotaExceededModal(isLoggedIn, errorMessage);
+          throw new Error(errorMessage);
+        }
         throw new Error(result.msg || this.t.analysisFailed);
+      }
+      
+      // If request succeeded and user is not logged in, mark guest quota as used
+      if (!token) {
+        this.guestQuotaUsed = true;
+        sessionStorage.setItem('guest_quota_used', 'true');
+        localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
       }
 
       // Transform API response format for frontend
@@ -319,6 +396,233 @@ export default class AIScore {
     `;
     resultsSection.appendChild(errorDiv);
     this.hideLoading();
+  }
+  
+  // Show quota exceeded modal
+  showQuotaExceededModal(isLoggedIn, message) {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('quotaExceededModal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+    
+    // Create modal HTML
+    const modalHtml = `
+      <div id="quotaExceededModal" class="quota-modal-overlay">
+        <div class="quota-modal-content">
+          <div class="quota-modal-header">
+            <h2>${isLoggedIn ? 'Quota Exceeded' : 'Free Trial Limit Reached'}</h2>
+            <button class="quota-modal-close" onclick="this.closest('.quota-modal-overlay').remove()">×</button>
+          </div>
+          <div class="quota-modal-body">
+            <p>${message}</p>
+            ${isLoggedIn 
+              ? '<p>Please contact us to request more quota or upgrade your account.</p>'
+              : ''
+            }
+          </div>
+          <div class="quota-modal-footer">
+            ${isLoggedIn
+              ? '<a href="/contact" class="quota-modal-btn quota-modal-btn-primary">Contact Us</a>'
+              : '<a href="/register" class="quota-modal-btn quota-modal-btn-primary">Sign Up</a><a href="/login" class="quota-modal-btn quota-modal-btn-secondary">Login</a>'
+            }
+            <button class="quota-modal-btn quota-modal-btn-cancel" onclick="this.closest('.quota-modal-overlay').remove()">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    
+    // Add styles if not already added
+    if (!document.getElementById('quotaModalStyles')) {
+      const style = document.createElement('style');
+      style.id = 'quotaModalStyles';
+      style.textContent = `
+        .quota-modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.6);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10000;
+          animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        
+        .quota-modal-content {
+          background: white;
+          border-radius: 12px;
+          max-width: 500px;
+          width: 90%;
+          max-height: 90vh;
+          overflow-y: auto;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+          animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+          from {
+            transform: translateY(20px);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
+        }
+        
+        .quota-modal-header {
+          padding: 24px;
+          border-bottom: 1px solid #e5e7eb;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        
+        .quota-modal-header h2 {
+          margin: 0;
+          font-size: 1.5rem;
+          font-weight: 600;
+          color: #1f2937;
+        }
+        
+        .quota-modal-close {
+          background: none;
+          border: none;
+          font-size: 2rem;
+          color: #6b7280;
+          cursor: pointer;
+          padding: 0;
+          width: 32px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 4px;
+          transition: all 0.2s;
+        }
+        
+        .quota-modal-close:hover {
+          background: #f3f4f6;
+          color: #1f2937;
+        }
+        
+        .quota-modal-body {
+          padding: 24px;
+        }
+        
+        .quota-modal-body p {
+          margin: 0 0 12px 0;
+          color: #4b5563;
+          line-height: 1.6;
+        }
+        
+        .quota-modal-body p:last-child {
+          margin-bottom: 0;
+        }
+        
+        .quota-modal-footer {
+          padding: 24px;
+          border-top: 1px solid #e5e7eb;
+          display: flex;
+          gap: 12px;
+          justify-content: flex-end;
+          flex-wrap: wrap;
+        }
+        
+        .quota-modal-btn {
+          padding: 10px 20px;
+          border-radius: 6px;
+          font-size: 0.9375rem;
+          font-weight: 500;
+          cursor: pointer;
+          text-decoration: none;
+          display: inline-block;
+          transition: all 0.2s;
+          border: none;
+        }
+        
+        .quota-modal-btn-primary {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+        }
+        
+        .quota-modal-btn-primary:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .quota-modal-btn-secondary {
+          background: #f3f4f6;
+          color: #374151;
+        }
+        
+        .quota-modal-btn-secondary:hover {
+          background: #e5e7eb;
+        }
+        
+        .quota-modal-btn-cancel {
+          background: white;
+          color: #6b7280;
+          border: 1px solid #d1d5db;
+        }
+        
+        .quota-modal-btn-cancel:hover {
+          background: #f9fafb;
+          border-color: #9ca3af;
+        }
+        
+        @media (max-width: 640px) {
+          .quota-modal-content {
+            width: 95%;
+            margin: 20px;
+          }
+          
+          .quota-modal-header,
+          .quota-modal-body,
+          .quota-modal-footer {
+            padding: 20px;
+          }
+          
+          .quota-modal-footer {
+            flex-direction: column;
+          }
+          
+          .quota-modal-btn {
+            width: 100%;
+            text-align: center;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    
+    // Close on overlay click
+    const modal = document.getElementById('quotaExceededModal');
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+    
+    // Close on Escape key
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        modal.remove();
+        document.removeEventListener('keydown', handleEscape);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
   }
   
   // Render brand information (redesigned: industry and AI tool performance)

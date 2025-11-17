@@ -10,9 +10,13 @@
       <a href="/" class="nav-link active">
         Home
       </a>
-      <a href="/docs" class="nav-link">
-        Docs
+      <a href="/login" class="nav-link" id="navLogin" style="display: none;">
+        Login
       </a>
+      <div class="user-menu" id="userMenu" style="display: none;">
+        <span class="user-name" id="userName"></span>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
     </nav>
   </div>
 </header>
@@ -104,6 +108,35 @@
     height: 2px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border-radius: 2px;
+  }
+
+  .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .user-name {
+    color: #374151;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .logout-btn {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
   }
 
   @media (max-width: 768px) {
