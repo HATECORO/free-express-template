@@ -567,7 +567,7 @@ export default class AIScore {
           <div class="quota-modal-footer">
             ${isLoggedIn
               ? '<a href="/contact" class="quota-modal-btn quota-modal-btn-primary">Contact Us</a>'
-              : '<a href="/register" class="quota-modal-btn quota-modal-btn-primary">Sign Up</a><a href="/login" class="quota-modal-btn quota-modal-btn-secondary">Login</a>'
+              : '<a href="/login" class="quota-modal-btn quota-modal-btn-primary">Login / Signup</a>'
             }
             <button class="quota-modal-btn quota-modal-btn-cancel" onclick="this.closest('.quota-modal-overlay').remove()">Close</button>
           </div>

@@ -96,13 +96,19 @@ class Auth {
         // 登录成功
         const token = result.data.token;
         
-        // 保存token到localStorage
-        localStorage.setItem('auth_token', token);
-        
-        // 如果选择了"记住我"，也保存到sessionStorage
+        // 检查是否选择了"记住我"
         const rememberMe = formData.get('rememberMe');
+        
         if (rememberMe) {
+          // 如果选择了"记住我"，保存到 localStorage（持久存储，关闭浏览器后仍然存在）
+          localStorage.setItem('auth_token', token);
+          // 清除 sessionStorage 中的 token（如果存在）
+          sessionStorage.removeItem('auth_token');
+        } else {
+          // 如果没有选择"记住我"，只保存到 sessionStorage（会话存储，关闭浏览器标签页后清除）
           sessionStorage.setItem('auth_token', token);
+          // 清除 localStorage 中的 token（如果存在）
+          localStorage.removeItem('auth_token');
         }
 
         // 显示成功消息

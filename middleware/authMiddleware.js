@@ -38,16 +38,29 @@ const authMiddleware = (req, res, next) => {
 const optionalAuthMiddleware = (req, res, next) => {
   try {
     // 从header中获取token（支持x-token和Authorization Bearer两种方式）
-    const token = req.headers['x-token'] || 
-                  (req.headers['authorization'] && req.headers['authorization'].replace('Bearer ', ''));
+    const xToken = req.headers['x-token'];
+    const authHeader = req.headers['authorization'];
+    const token = xToken || (authHeader && authHeader.replace(/^Bearer\s+/i, ''));
+    
+    // 详细的调试日志
+    console.log('[OptionalAuth] Request headers check:', {
+      hasXToken: !!xToken,
+      hasAuthHeader: !!authHeader,
+      authHeaderValue: authHeader ? authHeader.substring(0, 20) + '...' : null,
+      extractedToken: token ? token.substring(0, 20) + '...' : null
+    });
     
     if (token) {
-      console.log('[OptionalAuth] Token found in request headers');
+      console.log('[OptionalAuth] Token found in request headers, length:', token.length);
       const decoded = verifyToken(token);
       if (decoded) {
         // 将用户信息添加到请求对象
         req.user = decoded;
-        console.log('[OptionalAuth] Token verified, user set:', { id: decoded.id, username: decoded.username });
+        console.log('[OptionalAuth] Token verified, user set:', { 
+          id: decoded.id, 
+          username: decoded.username,
+          email: decoded.email 
+        });
       } else {
         console.log('[OptionalAuth] Token invalid or expired');
       }
