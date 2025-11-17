@@ -1044,6 +1044,10 @@
             "auth_failed": "认证失败",
             "email_verified": "邮箱验证成功"
         },
+        "analysis": {
+            "quota_exceeded": "分析配额已用完",
+            "quota_check_failed": "配额检查失败"
+        },
         "shopify": {
             "tracking_not_found": "未找到跟踪信息",
             "order_not_found": "未找到订单信息",

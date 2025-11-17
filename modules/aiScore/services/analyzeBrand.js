@@ -11,6 +11,7 @@ const {
 } = require('./brandAnalyzer');
 const { getSampleData } = require('./sampleData');
 const { createAdapterFromEnv, createAdapter, ADAPTER_TYPES } = require('../adapters');
+const { checkUsageQuota, incrementUsage, createAnalysisRecord } = require('../../analysis/services');
 
 /**
  * 分析品牌在各大AI平台中的收录情况
@@ -35,6 +36,10 @@ const { createAdapterFromEnv, createAdapter, ADAPTER_TYPES } = require('../adapt
  * @param {Function} next - Express next函数
  */
 const analyzeBrand = async (req, res, next) => {
+  const startTime = Date.now();
+  let quotaCheckResult = null;
+  let recordId = null;
+  
   try {
     const { brandName, aiProvider } = req.body;
     
@@ -46,6 +51,35 @@ const analyzeBrand = async (req, res, next) => {
     }
 
     const trimmedBrandName = brandName.trim();
+    
+    // 获取用户信息（可能未登录）
+    const userId = req.user?.id || null;
+    const ipAddress = req.ip || req.connection.remoteAddress || req.headers['x-forwarded-for'] || 'unknown';
+    const userAgent = req.headers['user-agent'] || null;
+    
+    // Debug: Log authentication status
+    console.log('=== Analysis Request Debug ===');
+    console.log('Brand name:', trimmedBrandName);
+    console.log('User ID:', userId);
+    console.log('Has req.user:', !!req.user);
+    console.log('Token in headers:', !!(req.headers['x-token'] || req.headers['authorization']));
+    if (req.user) {
+      console.log('User info:', { id: req.user.id, username: req.user.username });
+    }
+    
+    // 检查使用配额
+    quotaCheckResult = await checkUsageQuota({
+      userId,
+      ipAddress,
+      userAgent
+    });
+    
+    if (!quotaCheckResult.canUse) {
+      return _res['403'](res, 'api.analysis.quota_exceeded', {
+        message: quotaCheckResult.message,
+        remainingQuota: quotaCheckResult.remainingQuota
+      });
+    }
     
     let platformResults;
     let analysisMethod = 'simulation'; // 'openai' | 'deepseek' | 'simulation' | 'sample'
@@ -160,6 +194,7 @@ const analyzeBrand = async (req, res, next) => {
     const coverageRate = ((indexedPlatforms / Object.keys(platformResults).length) * 100).toFixed(0);
     
     // 格式化响应数据
+    const responseTimeMs = Date.now() - startTime;
     const responseData = {
       brandName: trimmedBrandName,
       overallScore,
@@ -178,12 +213,65 @@ const analyzeBrand = async (req, res, next) => {
         coverageRate: `${coverageRate}%`
       },
       analyzedAt: new Date().toISOString(),
-      analysisMethod: analysisMethod // 标识使用的分析方法
+      analysisMethod: analysisMethod, // 标识使用的分析方法
+      remainingQuota: quotaCheckResult.remainingQuota // 返回剩余配额
     };
+    
+    // 记录分析请求和响应（异步执行，不阻塞响应）
+    createAnalysisRecord({
+      userId,
+      brandName: trimmedBrandName,
+      requestData: { brandName: trimmedBrandName, aiProvider },
+      responseData: responseData,
+      analysisMethod,
+      aiProvider: analysisMethod === 'openai' || analysisMethod === 'deepseek' ? analysisMethod : null,
+      overallScore,
+      ipAddress,
+      userAgent,
+      status: 'success',
+      errorMessage: null,
+      responseTimeMs
+    }).then(recordId => {
+      // 增加使用次数
+      if (quotaCheckResult.quotaId) {
+        incrementUsage(quotaCheckResult.quotaId);
+      }
+    }).catch(err => {
+      console.error('Failed to record analysis:', err);
+      // 即使记录失败，也增加使用次数
+      if (quotaCheckResult.quotaId) {
+        incrementUsage(quotaCheckResult.quotaId);
+      }
+    });
     
     return _res['200'](res, responseData);
   } catch (error) {
     console.error('Analyze brand error:', error);
+    
+    // 记录错误（异步执行）
+    const responseTimeMs = Date.now() - startTime;
+    const userId = req.user?.id || null;
+    const ipAddress = req.ip || req.connection.remoteAddress || req.headers['x-forwarded-for'] || 'unknown';
+    const userAgent = req.headers['user-agent'] || null;
+    const { brandName } = req.body || {};
+    
+    createAnalysisRecord({
+      userId,
+      brandName: brandName?.trim() || 'unknown',
+      requestData: req.body || {},
+      responseData: null,
+      analysisMethod: null,
+      aiProvider: null,
+      overallScore: null,
+      ipAddress,
+      userAgent,
+      status: 'error',
+      errorMessage: error.message || 'Unknown error',
+      responseTimeMs
+    }).catch(err => {
+      console.error('Failed to record error:', err);
+    });
+    
     next(error);
   }
 };

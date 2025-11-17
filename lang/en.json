@@ -1044,6 +1044,10 @@
             "auth_failed": "Authentication failed",
             "email_verified": "Email verified successfully"
         },
+        "analysis": {
+            "quota_exceeded": "Analysis quota exceeded",
+            "quota_check_failed": "Failed to check quota"
+        },
         "shopify": {
             "tracking_not_found": "Tracking information not found",
             "order_not_found": "Order information not found",

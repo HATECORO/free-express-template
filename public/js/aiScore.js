@@ -144,11 +144,24 @@ export default class AIScore {
   // Call API to analyze brand
   async analyzeBrand(brandName) {
     try {
+      // Get token from localStorage if user is logged in
+      const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+      
+      // Prepare headers
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+      
+      // Add token to headers if available
+      if (token) {
+        headers['x-token'] = token;
+        // Also support Authorization Bearer format
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
       const response = await fetch('/api/ai-score/analyze', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: headers,
         body: JSON.stringify({ brandName: brandName })
       });
 
