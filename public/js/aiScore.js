@@ -144,22 +144,28 @@ export default class AIScore {
         this.renderMetrics(data);
         // Render contact CTA at the end
         this.renderContactCTA();
-        this.hideLoading();
       } catch (error) {
         console.error('Analysis error:', error);
         
         // Check if it's a quota exceeded error
-        if (error.message && error.message.includes('quota') || error.message.includes('limit')) {
+        const isQuotaError = error.message && (error.message.includes('quota') || error.message.includes('limit') || error.message.includes('Analysis quota exceeded'));
+        
+        if (isQuotaError) {
           // If user is not logged in and got quota error, mark as used
           if (!token) {
             this.guestQuotaUsed = true;
             sessionStorage.setItem('guest_quota_used', 'true');
             localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
           }
+          // Don't show generic error message if quota modal was already shown
+          // The showQuotaExceededModal was called in analyzeBrand method
+        } else {
+          // Only show generic error for non-quota errors
+          this.showError(error.message || this.t.analysisFailed);
         }
-        
-        this.showError(error.message || this.t.analysisFailed);
       } finally {
+        // Always hide loading and restore button
+        this.hideLoading();
         if (searchBtn) {
           searchBtn.disabled = false;
           searchBtn.innerHTML = originalBtnText;
@@ -363,23 +369,150 @@ export default class AIScore {
   
   // Show loading state
   showLoading() {
+    // Remove existing loading overlay if any
+    const existingLoading = document.getElementById('aiScoreLoadingOverlay');
+    if (existingLoading) {
+      existingLoading.remove();
+    }
+    
+    // Create loading overlay
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.id = 'aiScoreLoadingOverlay';
+    loadingOverlay.innerHTML = `
+      <div class="loading-content">
+        <div class="loading-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring"></div>
+        </div>
+        <div class="loading-text">Analyzing brand with AI...</div>
+        <div class="loading-subtext">This may take a few seconds</div>
+      </div>
+    `;
+    
+    // Add styles if not already added
+    if (!document.getElementById('aiScoreLoadingStyles')) {
+      const style = document.createElement('style');
+      style.id = 'aiScoreLoadingStyles';
+      style.textContent = `
+        #aiScoreLoadingOverlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(8px);
+          z-index: 9999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        
+        @keyframes fadeOut {
+          from {
+            opacity: 1;
+          }
+          to {
+            opacity: 0;
+          }
+        }
+        
+        .loading-content {
+          text-align: center;
+          padding: 40px;
+        }
+        
+        .loading-spinner {
+          display: inline-block;
+          position: relative;
+          width: 80px;
+          height: 80px;
+          margin-bottom: 24px;
+        }
+        
+        .spinner-ring {
+          box-sizing: border-box;
+          display: block;
+          position: absolute;
+          width: 64px;
+          height: 64px;
+          margin: 8px;
+          border: 6px solid #667eea;
+          border-radius: 50%;
+          animation: spinner-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+          border-color: #667eea transparent transparent transparent;
+        }
+        
+        .spinner-ring:nth-child(1) {
+          animation-delay: -0.45s;
+        }
+        
+        .spinner-ring:nth-child(2) {
+          animation-delay: -0.3s;
+        }
+        
+        .spinner-ring:nth-child(3) {
+          animation-delay: -0.15s;
+        }
+        
+        @keyframes spinner-ring {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+        
+        .loading-text {
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin-bottom: 8px;
+        }
+        
+        .loading-subtext {
+          font-size: 0.875rem;
+          color: #6b7280;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    
+    document.body.appendChild(loadingOverlay);
+    
+    // Show results section
     const resultsSection = document.getElementById('resultsSection');
     if (resultsSection) {
       resultsSection.style.display = 'block';
-      resultsSection.scrollIntoView({ behavior: 'smooth' });
-    }
-    
-    const scoreCard = document.querySelector('.overall-score-card');
-    if (scoreCard) {
-      scoreCard.style.opacity = '0.5';
+      // Scroll to results section smoothly
+      setTimeout(() => {
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     }
   }
   
   // Hide loading state
   hideLoading() {
-    const scoreCard = document.querySelector('.overall-score-card');
-    if (scoreCard) {
-      scoreCard.style.opacity = '1';
+    const loadingOverlay = document.getElementById('aiScoreLoadingOverlay');
+    if (loadingOverlay) {
+      loadingOverlay.style.animation = 'fadeOut 0.3s ease-out';
+      loadingOverlay.style.opacity = '0';
+      setTimeout(() => {
+        loadingOverlay.remove();
+      }, 300);
     }
   }
   
@@ -388,14 +521,24 @@ export default class AIScore {
     const resultsSection = document.getElementById('resultsSection');
     if (!resultsSection) return;
     
+    // Clear previous error messages
+    const existingError = resultsSection.querySelector('.error-message');
+    if (existingError) {
+      existingError.remove();
+    }
+    
     const errorDiv = document.createElement('div');
-    errorDiv.style.cssText = 'text-align: center; padding: 60px; background: white; border-radius: 24px; margin: 40px 0;';
+    errorDiv.className = 'error-message';
+    errorDiv.style.cssText = 'text-align: center; padding: 60px; background: white; border-radius: 24px; margin: 40px 0; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);';
     errorDiv.innerHTML = `
       <div style="color: #ef4444; font-size: 1.1rem; margin-bottom: 16px;">⚠️ ${message}</div>
-      <div style="color: #6b7280; font-size: 0.875rem;">${this.t.checkNetwork}</div>
+      <div style="color: #6b7280; font-size: 0.875rem;">${this.t.checkNetwork || 'Please check your network connection and try again.'}</div>
     `;
     resultsSection.appendChild(errorDiv);
-    this.hideLoading();
+    
+    // Ensure results section is visible
+    resultsSection.style.display = 'block';
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   
   // Show quota exceeded modal

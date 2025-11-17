@@ -56,23 +56,34 @@ class BaseAIAdapter {
     try {
       // 生成提示词
       const prompt = generatePromptForAI(brandName);
+      console.log(`Generated prompt length: ${prompt.length} characters`);
       
       // 调用AI平台API
       const rawResponse = await this.callAPI(brandName, prompt);
+      console.log(`=== Raw API Response ===`);
+      console.log(JSON.stringify(rawResponse, null, 2));
       
       // 解析响应
       const parsedData = this.parseResponse(rawResponse, brandName);
+      console.log(`=== Parsed Data ===`);
+      console.log(JSON.stringify(parsedData, null, 2));
       
       // 验证数据格式
       const validation = validateSchema(parsedData);
       if (!validation.valid) {
         console.warn(`${this.getAdapterName()} response validation errors:`, validation.errors);
         // 即使验证失败，也尝试返回数据（可能部分字段缺失）
+      } else {
+        console.log(`✓ Data validation passed`);
       }
       
       return parsedData;
     } catch (error) {
       console.error(`${this.getAdapterName()} analysis error:`, error);
+      console.error(`Error details:`, {
+        message: error.message,
+        stack: error.stack
+      });
       throw error;
     }
   }

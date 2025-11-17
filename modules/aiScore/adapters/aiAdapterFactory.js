@@ -21,6 +21,9 @@ const ADAPTER_TYPES = {
  * @param {string} config.apiKey - API密钥
  * @param {string} config.model - 模型名称（可选）
  * @param {string} config.baseUrl - API基础URL（可选，DeepSeek需要）
+ * @param {string} config.endpoint - Azure OpenAI endpoint（可选）
+ * @param {string} config.deployment - Azure OpenAI deployment（可选）
+ * @param {string} config.apiVersion - Azure OpenAI API version（可选）
  * @returns {BaseAIAdapter} AI适配器实例
  */
 function createAdapter(type, config = {}) {
@@ -32,6 +35,14 @@ function createAdapter(type, config = {}) {
 
   switch (normalizedType) {
     case ADAPTER_TYPES.OPENAI:
+      // 如果配置了 Azure OpenAI，使用 Azure 配置
+      if (isAzureOpenAIConfigured() && !config.endpoint) {
+        const azureConfig = getAzureOpenAIConfig();
+        return new OpenAIAdapter({
+          ...config,
+          ...azureConfig
+        });
+      }
       return new OpenAIAdapter(config);
     
     case ADAPTER_TYPES.DEEPSEEK:
@@ -60,16 +71,28 @@ function createAdapterFromEnv(preferredType = null) {
     }
   }
 
-  // 按优先级尝试：DeepSeek -> OpenAI
+  // 按优先级尝试：DeepSeek -> OpenAI (Azure OpenAI 优先)
   const priorities = [ADAPTER_TYPES.DEEPSEEK, ADAPTER_TYPES.OPENAI];
   
   for (const type of priorities) {
     const apiKey = getApiKeyForType(type);
     if (apiKey) {
-      return createAdapter(type, {
-        apiKey,
-        baseUrl: getBaseUrlForType(type)
-      });
+      const config = {
+        apiKey
+      };
+      
+      // 如果是 OpenAI 且配置了 Azure，使用 Azure 配置
+      if (type === ADAPTER_TYPES.OPENAI && isAzureOpenAIConfigured()) {
+        const azureConfig = getAzureOpenAIConfig();
+        Object.assign(config, azureConfig);
+      } else {
+        const baseUrl = getBaseUrlForType(type);
+        if (baseUrl) {
+          config.baseUrl = baseUrl;
+        }
+      }
+      
+      return createAdapter(type, config);
     }
   }
 
@@ -86,6 +109,10 @@ function getApiKeyForType(type) {
   
   switch (normalizedType) {
     case ADAPTER_TYPES.OPENAI:
+      // 优先检查 Azure OpenAI 配置
+      if (process.env.AZURE_OPENAI_API_KEY && process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_DEPLOYMENT) {
+        return process.env.AZURE_OPENAI_API_KEY;
+      }
       return process.env.OPENAI_API_KEY || null;
     
     case ADAPTER_TYPES.DEEPSEEK:
@@ -109,11 +136,42 @@ function getBaseUrlForType(type) {
       return process.env.DEEPSEEK_API_BASE_URL || 'https://api.deepseek.com';
     
     case ADAPTER_TYPES.OPENAI:
+      // 如果配置了 Azure OpenAI，返回 null（使用 endpoint 而不是 baseUrl）
+      if (process.env.AZURE_OPENAI_ENDPOINT) {
+        return null;
+      }
       return process.env.OPENAI_API_BASE_URL || 'https://api.openai.com';
     
     default:
       return null;
   }
+}
+
+/**
+ * 检查是否配置了 Azure OpenAI
+ * @returns {boolean}
+ */
+function isAzureOpenAIConfigured() {
+  return !!(process.env.AZURE_OPENAI_API_KEY && 
+            process.env.AZURE_OPENAI_ENDPOINT && 
+            process.env.AZURE_OPENAI_DEPLOYMENT);
+}
+
+/**
+ * 获取 Azure OpenAI 配置
+ * @returns {Object|null}
+ */
+function getAzureOpenAIConfig() {
+  if (!isAzureOpenAIConfigured()) {
+    return null;
+  }
+  
+  return {
+    apiKey: process.env.AZURE_OPENAI_API_KEY,
+    endpoint: process.env.AZURE_OPENAI_ENDPOINT,
+    deployment: process.env.AZURE_OPENAI_DEPLOYMENT,
+    apiVersion: process.env.AZURE_OPENAI_API_VERSION || '2024-12-01-preview'
+  };
 }
 
 /**
@@ -136,6 +194,8 @@ module.exports = {
   createAdapter,
   createAdapterFromEnv,
   getAvailableAdapters,
+  isAzureOpenAIConfigured,
+  getAzureOpenAIConfig,
   ADAPTER_TYPES
 };
 
