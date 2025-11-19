@@ -26,6 +26,17 @@ const loginController = async (req, res, next) => {
 
     // 设置token到响应头（可选，也可以只返回在body中）
     res.setHeader('x-token', result.token);
+    
+    // 将 token 设置到 cookie，供服务端渲染使用
+    // 设置 httpOnly: false 以便前端 JavaScript 也能访问（如果需要）
+    // 设置 secure: true 在生产环境使用 HTTPS
+    const isProduction = process.env.NODE_ENV === 'production';
+    res.cookie('auth_token', result.token, {
+      httpOnly: false, // 允许前端 JavaScript 访问
+      secure: isProduction, // 生产环境使用 HTTPS
+      sameSite: 'lax', // CSRF 保护
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 天
+    });
 
     return _res['200'](res, {
       user: result.user,

@@ -12,6 +12,7 @@ const { errorHandler } = require('./middleware/errorHandler');
 const beforeRender = require('./middleware/beforeRender');
 const whitelistMiddleware = require('./middleware/whitelistMiddleware');
 const deviceVerificationMiddleware = require('./middleware/deviceVerificationMiddleware');
+const userInfoMiddleware = require('./middleware/userInfoMiddleware');
 const hbs = require('hbs');
 const app = express();
 
@@ -39,6 +40,24 @@ app.set('view engine', 'hbs');
 app.use(express.static(path.join(__dirname, 'public')));
 hbs.registerPartials(path.join(__dirname, 'views/partials'), function (err) {});
 
+// Register Handlebars helpers
+hbs.registerHelper('eq', function(a, b) {
+  return a === b;
+});
+
+hbs.registerHelper('gt', function(a, b) {
+  return a > b;
+});
+
+hbs.registerHelper('length', function(str) {
+  return str ? str.length : 0;
+});
+
+hbs.registerHelper('substring', function(str, start, end) {
+  if (!str) return '';
+  return str.substring(start, end);
+});
+
 // 创建日志文件
 const logDirectory = path.join(__dirname, 'logs');
 fs.mkdirSync(logDirectory, { recursive: true });
@@ -49,6 +68,7 @@ app.use(morgan(':method :url :status :body :res[content-length] - :response-time
 app.use(whitelistMiddleware);
 app.use(deviceVerificationMiddleware);
 app.use(languageMiddleware);
+app.use(userInfoMiddleware); // 在 beforeRender 之前，确保用户信息可用于所有模板
 app.use(beforeRender);
 
 // 路由配置

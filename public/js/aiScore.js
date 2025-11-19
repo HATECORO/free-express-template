@@ -785,7 +785,18 @@ export default class AIScore {
     const socialMediaAccounts = vData.socialMediaAccounts || [];
     const hasMediaAccounts = socialMediaAccounts.length > 0;
     const blogInfo = vData.blogInfo || null;
-    const hasBlog = blogInfo && blogInfo.url;
+    // Check both hasBlog flag and blogInfo existence
+    // If hasBlog is explicitly true, use it; otherwise check if blogInfo exists with a URL
+    const hasBlog = vData.hasBlog === true ? true : (blogInfo && blogInfo.url ? true : false);
+    
+    // Debug log to help identify issues
+    if (vData.hasBlog !== undefined || blogInfo) {
+      console.log('[Blog Detection]', {
+        hasBlogFlag: vData.hasBlog,
+        blogInfo: blogInfo,
+        hasBlogResult: hasBlog
+      });
+    }
     
     html += `
       <div class="ai-score-section">

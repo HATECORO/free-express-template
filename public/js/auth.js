@@ -110,11 +110,17 @@ class Auth {
           // 清除 localStorage 中的 token（如果存在）
           localStorage.removeItem('auth_token');
         }
+        
+        // 后端已经设置了 cookie，但前端也设置一次作为备用
+        // Cookie 会在页面跳转时自动发送给服务器
+        const maxAge = rememberMe ? 7 * 24 * 60 * 60 : null; // 7天或会话
+        const cookieValue = `auth_token=${token}; path=/; ${maxAge ? `max-age=${maxAge};` : ''} SameSite=Lax`;
+        document.cookie = cookieValue;
 
         // 显示成功消息
         this.showMessage(messageDiv, 'Login successful! Redirecting...', 'success');
 
-        // 延迟跳转（跳转后会自动更新导航栏）
+        // 延迟跳转（跳转后服务端渲染会更新导航栏）
         setTimeout(() => {
           window.location.href = '/';
         }, 1000);

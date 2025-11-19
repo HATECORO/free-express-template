@@ -212,6 +212,17 @@ const analyzeBrand = async (req, res, next) => {
           contentQuality = aiAnalysis.contentQuality || null;
           trustworthiness = aiAnalysis.trustworthiness || null;
           geographicReach = aiAnalysis.geographicReach || null;
+          
+          // Debug: Log blog-related data
+          if (visibility && visibility.data) {
+            console.log(`[Blog Detection Debug] Visibility data for "${trimmedBrandName}":`, {
+              hasBlog: visibility.data.hasBlog,
+              blogInfo: visibility.data.blogInfo,
+              hasWebsite: visibility.data.hasWebsite,
+              websiteUrl: visibility.data.websiteUrl
+            });
+          }
+          
           console.log(`${adapterName} analysis completed for "${trimmedBrandName}"`);
         } else {
           throw new Error('No AI provider configured');
@@ -245,9 +256,28 @@ const analyzeBrand = async (req, res, next) => {
       geographicReach = generateDefaultGeographicReach(trimmedBrandName, platformResults);
     }
     
-    // 计算总体评分
-    const scores = Object.values(platformResults).map(result => result.score);
-    const overallScore = Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+    // Calculate overall score based on AI Visibility Metrics (aiCitations, mediaImpact, coverage)
+    // The overall score should reflect the visibility dimensions: if all are low (red), score should be low; if all are high (green), score should be high
+    let overallScore = 50; // Default middle score
+    
+    if (visibility && (visibility.aiCitations !== undefined || visibility.mediaImpact !== undefined || visibility.coverage !== undefined)) {
+      const dimensions = [];
+      if (visibility.aiCitations !== undefined) dimensions.push(visibility.aiCitations);
+      if (visibility.mediaImpact !== undefined) dimensions.push(visibility.mediaImpact);
+      if (visibility.coverage !== undefined) dimensions.push(visibility.coverage);
+      
+      if (dimensions.length > 0) {
+        // Convert 1-10 scale to 0-100 scale and calculate average
+        const avgDimension = dimensions.reduce((sum, val) => sum + val, 0) / dimensions.length;
+        overallScore = Math.round(avgDimension * 10); // Convert 1-10 to 0-100
+      }
+    } else {
+      // Fallback: use platform scores if visibility dimensions are not available
+      const scores = Object.values(platformResults).map(result => result.score);
+      if (scores.length > 0) {
+        overallScore = Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+      }
+    }
     
     // 计算其他指标
     const totalMentions = Object.values(platformResults).reduce((sum, result) => sum + result.mentions, 0);

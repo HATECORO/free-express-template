@@ -178,130 +178,147 @@ const BrandAnalysisSchema = {
 };
 
 /**
- * 生成给AI的提示词，解释数据模型
- * @param {string} brandName - 品牌名称
- * @returns {string} 格式化的提示词
+ * Generate prompt for AI, explaining data model
+ * @param {string} brandName - Brand name
+ * @returns {string} Formatted prompt
  */
 function generatePromptForAI(brandName) {
-  return `请详细分析品牌"${brandName}"的以下信息，以JSON格式返回。请尽可能提供具体的数据和数字，而不是简单的"高/中/低"。
+  return `Please analyze the brand "${brandName}" in detail and return the following information in JSON format. 
 
-## 数据模型说明
+CRITICAL REQUIREMENTS:
+1. ONLY provide data that you can actually verify or retrieve. DO NOT make up or estimate data.
+2. If you cannot find real data for a field (e.g., website URL, social media accounts, blog posts), return null or an empty array/string instead of generating fake data.
+3. For blog information: 
+   - You MUST actively search for blog information about this brand. Try searching for "${brandName} blog", "${brandName} news", "${brandName} articles", or check if the brand's official website has a blog section.
+   - If you find ANY blog post, article, or news about the brand, provide the ACTUAL latest blog post URL, title, and date from your knowledge base or real-time search results.
+   - Only set hasBlog to false if you have actively searched and confirmed there is NO blog or article content available.
+   - DO NOT use placeholder URLs like "https://www.brandname.com/blog/latest". Only provide URLs you can actually verify.
+   - If you find blog content, set hasBlog to true and provide the actual blogInfo with real URL, title, and date.
+4. For social media accounts, only include accounts that you can actually verify exist. If you cannot find real social media accounts, return an empty array.
+5. For website URL, only provide it if you can actually verify the brand's official website exists. If not, set hasWebsite to false and websiteUrl to null.
+6. Be accurate and honest about what you know vs. what you don't know. It's better to return null than to provide inaccurate data.
+7. IMPORTANT: Before setting hasBlog to false, make sure you have actually searched for blog content. Many brands have blogs, news sections, or publish articles - please search thoroughly.
 
-### 1. brandInfo (品牌基本信息)
-- name: 品牌名称（字符串）
-- industry: 所属行业（字符串，如："Solar Products"、"Technology"等）
-- popularity: 知名度评分（整数，范围1-10，10为最高）
-- description: 品牌简要描述（字符串，包括主要业务和产品）
+Please provide specific data and numbers whenever possible, rather than simple "high/medium/low".
 
-### 2. visibility (可见度分析)
-- onlinePresence: 在线存在感评分（整数，1-10）
-- mediaCoverage: 媒体报道评分（整数，1-10）
-- searchVolume: 搜索量评分（整数，1-10）
-- socialMedia: 社交媒体活跃度评分（整数，1-10）
-- aiCitations: AI引用量评分（整数，1-10）
-- mediaImpact: Media影响度评分（整数，1-10）
-- coverage: 覆盖度评分（整数，1-10）
-- data: 详细数据对象
-  - monthlySearchVolume: 月搜索量（字符串，如："14,800次/月"）
-  - seoScore: SEO表现评分（整数，0-100）
-  - websiteTraffic: 网站月访问量（字符串，如："470,000-830,000次"）
-  - socialMediaFollowers: 社交媒体总粉丝数（字符串，如："93,400人"）
-  - aiMentions: AI提及次数（字符串，如："约 15,000+ 次"）
-  - aiCitations: AI引用频率（字符串，如："高频"、"中频"、"低频"）
-  - knowledgeGraphCoverage: 知识图谱覆盖度（字符串，如："高"、"中"、"低"）
-  - realTimeRetrieval: 实时检索能力（字符串，如："支持"、"部分支持"、"不支持"）
-  - multilingualSupport: 多语言AI支持（字符串，如："5种语言"、"3种语言"）
-  - aiAccuracy: AI回答准确性（字符串，如："85%"）
-  - indexedPlatforms: 已索引平台数（字符串，如："5/5"）
-  - monthlyCitations: 近一个月AI引用次数（字符串，如："约 15,000+ 次"）
-  - websiteUrl: 官网地址（完整URL，如："https://www.example.com"）
-  - hasWebsite: AI是否收录官网（布尔值：true/false）
-  - socialMediaAccounts: 社交媒体账号数组
-    - platform: 平台名称（字符串，如："Twitter"、"Facebook"等）
-    - url: 账号链接（完整URL）
-    - followers: 粉丝数（字符串，如："50,000人"）
-  - blogInfo: 博客信息对象
-    - url: 最新博客文章链接（完整URL）
-    - title: 最新博客文章标题
-    - date: 发布日期（字符串，如："2024-01-15"）
-  - hasBlog: Blog是否被检索到（布尔值：true/false）
+## Data Model Description
 
-### 3. customerEngagement (用户参与度)
-- rating: 用户评分（整数，1-10）
-- reviewCount: 用户评论总数（整数，如：12500）
-- averageRating: 平均评分（字符串，如："4.5/5.0"）
-- responseRate: 品牌回复率（字符串，如："85%"）
-- engagementScore: 用户参与度评分（整数，1-10）
-- data: 详细数据对象
-  - totalReviews: 总评论数（字符串，如："12,500条评论"）
-  - positiveRate: 好评率（字符串，如："92%"）
-  - responseTime: 平均回复时间（字符串，如："24小时内"）
-  - interactionFrequency: 互动频率（字符串，如："每日发布2-3条内容"）
+### 1. brandInfo (Brand Basic Information)
+- name: Brand name (string)
+- industry: Industry (string, e.g., "Solar Products", "Technology", etc.)
+- popularity: Popularity score (integer, range 1-10, 10 is highest)
+- description: Brief brand description (string, including main business and products)
 
-### 4. contentQuality (内容质量)
-- score: 内容质量评分（整数，1-10）
-- diversity: 内容多样性评分（整数，1-10）
-- freshness: 内容新鲜度评分（整数，1-10）
-- data: 详细数据对象
-  - contentVolume: 内容发布量（字符串，如："每月发布50篇文章"）
-  - contentTypes: 内容类型数量（字符串，如："5种类型（文章、视频、图片、播客等）"）
-  - updateFrequency: 更新频率（字符串，如："每周更新3次"）
-  - qualityScore: 内容质量评分（整数，0-100）
-  - seoOptimization: SEO优化程度（整数，0-100）
+### 2. visibility (Visibility Analysis)
+- onlinePresence: Online presence score (integer, 1-10)
+- mediaCoverage: Media coverage score (integer, 1-10)
+- searchVolume: Search volume score (integer, 1-10)
+- socialMedia: Social media activity score (integer, 1-10)
+- aiCitations: AI citation score (integer, 1-10)
+- mediaImpact: Media impact score (integer, 1-10)
+- coverage: Coverage score (integer, 1-10)
+- data: Detailed data object
+  - monthlySearchVolume: Monthly search volume (string, e.g., "14,800 searches/month")
+  - seoScore: SEO performance score (integer, 0-100)
+  - websiteTraffic: Monthly website traffic (string, e.g., "470,000-830,000 visits")
+  - socialMediaFollowers: Total social media followers (string, e.g., "93,400 followers")
+  - aiMentions: AI mentions count (string, e.g., "approximately 15,000+ times")
+  - aiCitations: AI citation frequency (string, e.g., "high", "medium", "low")
+  - knowledgeGraphCoverage: Knowledge graph coverage (string, e.g., "high", "medium", "low")
+  - realTimeRetrieval: Real-time retrieval capability (string, e.g., "supported", "partially supported", "not supported")
+  - multilingualSupport: Multilingual AI support (string, e.g., "5 languages", "3 languages")
+  - aiAccuracy: AI answer accuracy (string, e.g., "85%")
+  - indexedPlatforms: Number of indexed platforms (string, e.g., "5/5")
+  - monthlyCitations: AI citations in the past month (string, e.g., "approximately 15,000+ times")
+  - websiteUrl: Official website URL (full URL, e.g., "https://www.example.com"). MUST be the actual verified website URL, or null if not found.
+  - hasWebsite: Whether AI has indexed the official website (boolean: true/false). Only set to true if you can actually verify the website exists.
+  - socialMediaAccounts: Social media accounts array. ONLY include accounts you can actually verify. If none found, return empty array [].
+    - platform: Platform name (string, e.g., "Twitter", "Facebook", etc.)
+    - url: Account link (full URL) - MUST be the actual verified account URL
+    - followers: Follower count (string, e.g., "50,000 followers") - only if you can find this information
+  - blogInfo: Blog information object. You MUST actively search for blog posts, articles, or news about this brand. Search for "${brandName} blog", "${brandName} news", "${brandName} articles", or check the brand's website for blog/news sections. If you find ANY blog post or article, provide the ACTUAL latest one from your knowledge base or real-time search. DO NOT use placeholder URLs. If you have searched thoroughly and found no blog content, return null.
+    - url: Latest blog post link (full URL) - MUST be the actual blog post URL you found through search
+    - title: Latest blog post title - MUST be the actual title from the blog post you found
+    - date: Publication date (string, e.g., "2024-01-15") - MUST be the actual publication date
+  - hasBlog: Whether Blog has been retrieved (boolean: true/false). Set to true ONLY if you have actually found and can verify a blog post, article, or news item about the brand. Set to false ONLY if you have actively searched and confirmed there is no blog content available. Do not default to false without searching.
 
-### 5. trustworthiness (信任度)
-- score: 信任度评分（整数，1-10）
-- certifications: 认证数量（整数，如：5）
-- awards: 获奖数量（整数，如：12）
-- data: 详细数据对象
-  - certificationList: 认证列表（字符串，如："ISO 9001、CE认证、FCC认证等"）
-  - awardList: 主要奖项（字符串，如："行业最佳品牌奖、创新产品奖等"）
-  - yearsInBusiness: 成立年限（字符串，如："15年"）
-  - trustScore: 信任度评分（整数，0-100）
-  - verificationStatus: 验证状态（字符串，如："已认证"、"已验证"等）
+### 3. customerEngagement (Customer Engagement)
+- rating: User rating (integer, 1-10)
+- reviewCount: Total user reviews (integer, e.g., 12500)
+- averageRating: Average rating (string, e.g., "4.5/5.0")
+- responseRate: Brand response rate (string, e.g., "85%")
+- engagementScore: User engagement score (integer, 1-10)
+- data: Detailed data object
+  - totalReviews: Total review count (string, e.g., "12,500 reviews")
+  - positiveRate: Positive review rate (string, e.g., "92%")
+  - responseTime: Average response time (string, e.g., "within 24 hours")
+  - interactionFrequency: Interaction frequency (string, e.g., "2-3 posts per day")
 
-### 6. geographicReach (地理覆盖度)
-- domesticScore: 国内市场覆盖度评分（整数，1-10）
-- internationalScore: 国际市场覆盖度评分（整数，1-10）
-- data: 详细数据对象
-  - domesticMarkets: 国内市场数量（字符串，如："覆盖全国30个省市"）
-  - internationalMarkets: 国际市场数量（字符串，如："覆盖50个国家"）
-  - crossBorderEcommerce: 跨境电商表现评分（整数，0-100）
-  - marketCoverage: 市场覆盖率（字符串，如："北美市场覆盖率85%"）
-  - distributionChannels: 分销渠道数量（字符串，如："15个主要渠道"）
+### 4. contentQuality (Content Quality)
+- score: Content quality score (integer, 1-10)
+- diversity: Content diversity score (integer, 1-10)
+- freshness: Content freshness score (integer, 1-10)
+- data: Detailed data object
+  - contentVolume: Content publishing volume (string, e.g., "50 articles per month")
+  - contentTypes: Number of content types (string, e.g., "5 types (articles, videos, images, podcasts, etc.)")
+  - updateFrequency: Update frequency (string, e.g., "3 updates per week")
+  - qualityScore: Content quality score (integer, 0-100)
+  - seoOptimization: SEO optimization level (integer, 0-100)
 
-### 7. aiPlatforms (AI平台收录情况)
-包含以下5个平台的分析：
-- chatgpt: ChatGPT平台
-- claude: Claude平台
-- gemini: Gemini平台
-- perplexity: Perplexity平台
-- copilot: Copilot平台
+### 5. trustworthiness (Trustworthiness)
+- score: Trustworthiness score (integer, 1-10)
+- certifications: Number of certifications (integer, e.g., 5)
+- awards: Number of awards (integer, e.g., 12)
+- data: Detailed data object
+  - certificationList: Certification list (string, e.g., "ISO 9001, CE Certification, FCC Certification, etc.")
+  - awardList: Major awards (string, e.g., "Industry Best Brand Award, Innovative Product Award, etc.")
+  - yearsInBusiness: Years in business (string, e.g., "15 years")
+  - trustScore: Trust score (integer, 0-100)
+  - verificationStatus: Verification status (string, e.g., "certified", "verified", etc.)
 
-每个平台包含：
-- likelyIndexed: 是否可能被收录（布尔值：true/false）
-- confidence: 置信度（整数，0-100，100为最高）
-- reason: 详细的原因说明（字符串，解释为什么可能被收录或不被收录）
+### 6. geographicReach (Geographic Reach)
+- domesticScore: Domestic market coverage score (integer, 1-10)
+- internationalScore: International market coverage score (integer, 1-10)
+- data: Detailed data object
+  - domesticMarkets: Number of domestic markets (string, e.g., "covering 30 provinces/cities nationwide")
+  - internationalMarkets: Number of international markets (string, e.g., "covering 50 countries")
+  - crossBorderEcommerce: Cross-border e-commerce performance score (integer, 0-100)
+  - marketCoverage: Market coverage (string, e.g., "85% coverage in North American market")
+  - distributionChannels: Number of distribution channels (string, e.g., "15 major channels")
 
-### 8. competitors (竞品分析)
-竞品数组，必须包含至少2个竞品。每个竞品包含：
-- name: 竞品名称（字符串）
-- industry: 所属行业（字符串）
-- aiScore: AI收录评分（整数，0-100）
-- description: 竞品简要描述（字符串）
-- visibility: 可见度对象（包含onlinePresence、mediaCoverage、searchVolume、socialMedia、aiCitations、mediaImpact、coverage，均为1-10的整数）
+### 7. aiPlatforms (AI Platform Indexing Status)
+Analysis of the following 5 platforms:
+- chatgpt: ChatGPT platform
+- claude: Claude platform
+- gemini: Gemini platform
+- perplexity: Perplexity platform
+- copilot: Copilot platform
 
-## 重要提示
-1. 所有评分字段必须是整数，不要带引号
-2. likelyIndexed必须是布尔值true或false，不要带引号
-3. confidence必须是0-100之间的整数
-4. competitors数组必须包含至少2个竞品，每个竞品需要提供name、industry、aiScore、description和visibility
-5. 所有数据字段请提供具体数值，避免使用"高/中/低"等模糊描述
-6. 如果某些数据不可用，可以使用null或空字符串，但尽量提供估算值
-7. 请确保返回的是有效的JSON格式，可以直接被JSON.parse解析
-8. 返回的JSON必须严格遵循上述数据结构
+Each platform contains:
+- likelyIndexed: Whether likely to be indexed (boolean: true/false)
+- confidence: Confidence level (integer, 0-100, 100 is highest)
+- reason: Detailed explanation (string, explaining why it may or may not be indexed)
 
-请按照以上数据模型分析品牌"${brandName}"，并以JSON格式返回结果。`;
+### 8. competitors (Competitor Analysis)
+Competitor array, must contain at least 2 competitors. Each competitor contains:
+- name: Competitor name (string)
+- industry: Industry (string)
+- aiScore: AI indexing score (integer, 0-100)
+- description: Brief competitor description (string)
+- visibility: Visibility object (contains onlinePresence, mediaCoverage, searchVolume, socialMedia, aiCitations, mediaImpact, coverage, all integers 1-10)
+
+## Important Notes
+1. All score fields must be integers, without quotes
+2. likelyIndexed must be boolean true or false, without quotes
+3. confidence must be an integer between 0-100
+4. competitors array must contain at least 2 competitors, each with name, industry, aiScore, description, and visibility
+5. Please provide specific numerical values for all data fields, avoid using vague descriptions like "high/medium/low"
+6. If some data is unavailable or cannot be verified, use null or empty array/string. DO NOT generate fake or estimated data.
+7. Please ensure the returned format is valid JSON that can be directly parsed by JSON.parse
+8. The returned JSON must strictly follow the above data structure
+9. ACCURACY IS MORE IMPORTANT THAN COMPLETENESS - it's better to return null than inaccurate data
+
+Please analyze the brand "${brandName}" according to the above data model and return the result in JSON format.`;
 }
 
 /**

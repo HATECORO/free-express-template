@@ -1,179 +1,196 @@
 /**
- * 品牌分析器 - 使用单一AI平台（如GPT）来分析品牌，然后智能估算各平台收录情况
+ * Brand Analyzer - Uses a single AI platform (e.g., GPT) to analyze brands, then intelligently estimates indexing status across platforms
  */
 
 /**
- * 使用GPT分析品牌信息
+ * Analyze brand information using GPT
  */
 async function analyzeBrandWithGPT(brandName, apiKey) {
   if (!apiKey) {
     throw new Error('OpenAI API key is required');
   }
 
-  const prompt = `请详细分析品牌"${brandName}"的以下信息，以JSON格式返回。请尽可能提供具体的数据和数字，而不是简单的"高/中/低"：
+  const prompt = `Please analyze the brand "${brandName}" in detail and return the following information in JSON format.
+
+CRITICAL REQUIREMENTS:
+1. ONLY provide data that you can actually verify or retrieve. DO NOT make up or estimate data.
+2. If you cannot find real data for a field (e.g., website URL, social media accounts, blog posts), return null or an empty array/string instead of generating fake data.
+3. For blog information: 
+   - You MUST actively search for blog information about this brand. Try searching for "${brandName} blog", "${brandName} news", "${brandName} articles", or check if the brand's official website has a blog section.
+   - If you find ANY blog post, article, or news about the brand, provide the ACTUAL latest blog post URL, title, and date from your knowledge base or real-time search results.
+   - Only set hasBlog to false if you have actively searched and confirmed there is NO blog or article content available.
+   - DO NOT use placeholder URLs like "https://www.brandname.com/blog/latest". Only provide URLs you can actually verify.
+   - If you find blog content, set hasBlog to true and provide the actual blogInfo with real URL, title, and date.
+4. For social media accounts, only include accounts that you can actually verify exist. If you cannot find real social media accounts, return an empty array.
+5. For website URL, only provide it if you can actually verify the brand's official website exists. If not, set hasWebsite to false and websiteUrl to null.
+6. Be accurate and honest about what you know vs. what you don't know. It's better to return null than to provide inaccurate data.
+7. IMPORTANT: Before setting hasBlog to false, make sure you have actually searched for blog content. Many brands have blogs, news sections, or publish articles - please search thoroughly.
+
+Please provide specific data and numbers whenever possible, rather than simple "high/medium/low":
 
 {
   "brandInfo": {
-    "name": "品牌名称",
-    "industry": "所属行业",
-    "popularity": 知名度评分(1-10的整数),
-    "description": "品牌简要描述，包括主要业务和产品"
+    "name": "Brand name",
+    "industry": "Industry",
+    "popularity": Popularity score (integer 1-10),
+    "description": "Brief brand description, including main business and products"
   },
   "visibility": {
-    "onlinePresence": 在线存在感评分(1-10的整数),
-    "mediaCoverage": 媒体报道评分(1-10的整数),
-    "searchVolume": 搜索量评分(1-10的整数),
-    "socialMedia": 社交媒体活跃度评分(1-10的整数),
-    "aiCitations": AI引用量评分(1-10的整数),
-    "mediaImpact": Media影响度评分(1-10的整数),
-    "coverage": 覆盖度评分(1-10的整数),
-    "data": {
-      "monthlySearchVolume": "月搜索量（具体数字，如：14,800次/月）",
-      "seoScore": "SEO表现评分(0-100的整数)",
-      "websiteTraffic": "网站月访问量（具体数字，如：470,000-830,000次）",
-      "socialMediaFollowers": "社交媒体总粉丝数（具体数字，如：93,400人）",
-      "aiMentions": "AI提及次数（在AI训练数据或知识库中被提及的估计次数，如：约 15,000+ 次）",
-      "aiCitations": "AI引用频率（在AI回答中被引用的频率，如：高频/中频/低频）",
-      "knowledgeGraphCoverage": "知识图谱覆盖度（在AI知识图谱中的覆盖程度，如：高/中/低）",
-      "realTimeRetrieval": "实时检索能力（AI能否实时检索到该品牌信息，如：支持/部分支持/不支持）",
-      "multilingualSupport": "多语言AI支持（在不同语言的AI模型中的表现，如：5种语言/3种语言）",
-      "aiAccuracy": "AI回答准确性（AI回答关于该品牌问题的准确性评分，如：85%）",
-      "indexedPlatforms": "已索引平台数（在多少个AI平台中被索引，如：5/5）",
-      "monthlyCitations": "近一个月AI引用次数（具体数字，如：约 15,000+ 次）",
-      "websiteUrl": "官网地址（完整URL，如：https://www.example.com）",
-      "hasWebsite": true/false（AI是否收录官网）,
+    "onlinePresence": Online presence score (integer 1-10),
+    "mediaCoverage": Media coverage score (integer 1-10),
+    "searchVolume": Search volume score (integer 1-10),
+    "socialMedia": Social media activity score (integer 1-10),
+    "aiCitations": AI citation score (integer 1-10),
+    "mediaImpact": Media impact score (integer 1-10),
+    "coverage": Coverage score (integer 1-10),
+      "data": {
+        "monthlySearchVolume": "Monthly search volume (specific number, e.g., 14,800 searches/month)",
+        "seoScore": "SEO performance score (integer 0-100)",
+        "websiteTraffic": "Monthly website traffic (specific number, e.g., 470,000-830,000 visits)",
+        "socialMediaFollowers": "Total social media followers (specific number, e.g., 93,400 followers)",
+        "aiMentions": "AI mentions count (estimated mentions in AI training data or knowledge base, e.g., approximately 15,000+ times)",
+        "aiCitations": "AI citation frequency (frequency of citations in AI responses, e.g., high/medium/low frequency)",
+        "knowledgeGraphCoverage": "Knowledge graph coverage (coverage in AI knowledge graphs, e.g., high/medium/low)",
+        "realTimeRetrieval": "Real-time retrieval capability (whether AI can retrieve brand information in real-time, e.g., supported/partially supported/not supported)",
+        "multilingualSupport": "Multilingual AI support (performance in different language AI models, e.g., 5 languages/3 languages)",
+        "aiAccuracy": "AI answer accuracy (accuracy score of AI answers about the brand, e.g., 85%)",
+        "indexedPlatforms": "Number of indexed platforms (how many AI platforms have indexed it, e.g., 5/5)",
+        "monthlyCitations": "AI citations in the past month (specific number, e.g., approximately 15,000+ times)",
+        "websiteUrl": "Official website URL (full URL, e.g., https://www.example.com)",
+        "hasWebsite": true/false (whether AI has indexed the official website),
       "socialMediaAccounts": [
         {
-          "platform": "平台名称（如：Twitter、Facebook、LinkedIn、Instagram等）",
-          "url": "账号链接（完整URL）",
-          "followers": "粉丝数（具体数字，如：50,000人）"
+          "platform": "Platform name (e.g., Twitter, Facebook, LinkedIn, Instagram, etc.)",
+          "url": "Account link (full URL)",
+          "followers": "Follower count (specific number, e.g., 50,000 followers)"
         }
       ],
       "blogInfo": {
-        "url": "最新博客文章链接（完整URL）",
-        "title": "最新博客文章标题",
-        "date": "发布日期（如：2024-01-15）"
+        "url": "Latest blog post link (full URL)",
+        "title": "Latest blog post title",
+        "date": "Publication date (e.g., 2024-01-15)"
       },
-      "hasBlog": true/false（Blog是否被检索到）
+      "hasBlog": true/false (whether Blog has been retrieved)
     }
   },
   "customerEngagement": {
-    "rating": 用户评分(1-10的整数),
-    "reviewCount": "用户评论总数（具体数字，如：12,500条评论）",
-    "averageRating": "平均评分（如：4.5/5.0）",
-    "responseRate": "品牌回复率（如：85%）",
-    "engagementScore": 用户参与度评分(1-10的整数),
+    "rating": User rating (integer 1-10),
+    "reviewCount": "Total user reviews (specific number, e.g., 12,500 reviews)",
+    "averageRating": "Average rating (e.g., 4.5/5.0)",
+    "responseRate": "Brand response rate (e.g., 85%)",
+    "engagementScore": User engagement score (integer 1-10),
     "data": {
-      "totalReviews": "总评论数（具体数字）",
-      "positiveRate": "好评率（如：92%）",
-      "responseTime": "平均回复时间（如：24小时内）",
-      "interactionFrequency": "互动频率（如：每日发布2-3条内容）"
+      "totalReviews": "Total review count (specific number)",
+      "positiveRate": "Positive review rate (e.g., 92%)",
+      "responseTime": "Average response time (e.g., within 24 hours)",
+      "interactionFrequency": "Interaction frequency (e.g., 2-3 posts per day)"
     }
   },
   "contentQuality": {
-    "score": 内容质量评分(1-10的整数),
-    "diversity": 内容多样性评分(1-10的整数),
-    "freshness": 内容新鲜度评分(1-10的整数),
+    "score": Content quality score (integer 1-10),
+    "diversity": Content diversity score (integer 1-10),
+    "freshness": Content freshness score (integer 1-10),
     "data": {
-      "contentVolume": "内容发布量（如：每月发布50篇文章）",
-      "contentTypes": "内容类型数量（如：文章、视频、图片、播客等5种类型）",
-      "updateFrequency": "更新频率（如：每周更新3次）",
-      "qualityScore": "内容质量评分(0-100的整数)",
-      "seoOptimization": "SEO优化程度(0-100的整数)"
+      "contentVolume": "Content publishing volume (e.g., 50 articles per month)",
+      "contentTypes": "Number of content types (e.g., 5 types: articles, videos, images, podcasts, etc.)",
+      "updateFrequency": "Update frequency (e.g., 3 updates per week)",
+      "qualityScore": "Content quality score (integer 0-100)",
+      "seoOptimization": "SEO optimization level (integer 0-100)"
     }
   },
   "trustworthiness": {
-    "score": 信任度评分(1-10的整数),
-    "certifications": "认证数量（具体数字，如：5项认证）",
-    "awards": "获奖数量（具体数字，如：12个奖项）",
+    "score": Trustworthiness score (integer 1-10),
+    "certifications": "Number of certifications (specific number, e.g., 5 certifications)",
+    "awards": "Number of awards (specific number, e.g., 12 awards)",
     "data": {
-      "certificationList": "认证列表（如：ISO 9001、CE认证、FCC认证等）",
-      "awardList": "主要奖项（如：行业最佳品牌奖、创新产品奖等）",
-      "yearsInBusiness": "成立年限（如：15年）",
-      "trustScore": "信任度评分(0-100的整数)",
-      "verificationStatus": "验证状态（如：已认证、已验证等）"
+      "certificationList": "Certification list (e.g., ISO 9001, CE certification, FCC certification, etc.)",
+      "awardList": "Major awards (e.g., Industry Best Brand Award, Innovative Product Award, etc.)",
+      "yearsInBusiness": "Years in business (e.g., 15 years)",
+      "trustScore": "Trust score (integer 0-100)",
+      "verificationStatus": "Verification status (e.g., certified, verified, etc.)"
     }
   },
   "geographicReach": {
-    "domesticScore": 国内市场覆盖度评分(1-10的整数),
-    "internationalScore": 国际市场覆盖度评分(1-10的整数),
+    "domesticScore": Domestic market coverage score (integer 1-10),
+    "internationalScore": International market coverage score (integer 1-10),
     "data": {
-      "domesticMarkets": "国内市场数量（如：覆盖全国30个省市）",
-      "internationalMarkets": "国际市场数量（如：覆盖50个国家）",
-      "crossBorderEcommerce": "跨境电商表现评分(0-100的整数)",
-      "marketCoverage": "市场覆盖率（如：北美市场覆盖率85%）",
-      "distributionChannels": "分销渠道数量（如：15个主要渠道）"
+      "domesticMarkets": "Number of domestic markets (e.g., covering 30 provinces/cities nationwide)",
+      "internationalMarkets": "Number of international markets (e.g., covering 50 countries)",
+      "crossBorderEcommerce": "Cross-border e-commerce performance score (integer 0-100)",
+      "marketCoverage": "Market coverage (e.g., 85% coverage in North American market)",
+      "distributionChannels": "Number of distribution channels (e.g., 15 major channels)"
     }
   },
   "aiPlatforms": {
     "chatgpt": {
       "likelyIndexed": true/false,
-      "confidence": 置信度(0-100的整数),
-      "reason": "详细的原因说明，包括为什么可能被收录或不被收录"
+      "confidence": Confidence level (integer 0-100),
+      "reason": "Detailed explanation, including why it may or may not be indexed"
     },
     "claude": {
       "likelyIndexed": true/false,
-      "confidence": 置信度(0-100的整数),
-      "reason": "详细的原因说明"
+      "confidence": Confidence level (integer 0-100),
+      "reason": "Detailed explanation"
     },
     "gemini": {
       "likelyIndexed": true/false,
-      "confidence": 置信度(0-100的整数),
-      "reason": "详细的原因说明"
+      "confidence": Confidence level (integer 0-100),
+      "reason": "Detailed explanation"
     },
     "perplexity": {
       "likelyIndexed": true/false,
-      "confidence": 置信度(0-100的整数),
-      "reason": "详细的原因说明"
+      "confidence": Confidence level (integer 0-100),
+      "reason": "Detailed explanation"
     },
     "copilot": {
       "likelyIndexed": true/false,
-      "confidence": 置信度(0-100的整数),
-      "reason": "详细的原因说明"
+      "confidence": Confidence level (integer 0-100),
+      "reason": "Detailed explanation"
     }
   },
   "competitors": [
     {
-      "name": "竞品1名称",
-      "industry": "所属行业",
-      "aiScore": AI收录评分(0-100的整数),
-      "description": "竞品简要描述",
+      "name": "Competitor 1 name",
+      "industry": "Industry",
+      "aiScore": AI indexing score (integer 0-100),
+      "description": "Brief competitor description",
       "visibility": {
-        "onlinePresence": 在线存在感评分(1-10的整数),
-        "mediaCoverage": 媒体报道评分(1-10的整数),
-        "searchVolume": 搜索量评分(1-10的整数),
-        "socialMedia": 社交媒体活跃度评分(1-10的整数),
-        "aiCitations": AI引用量评分(1-10的整数),
-        "mediaImpact": Media影响度评分(1-10的整数),
-        "coverage": 覆盖度评分(1-10的整数)
+        "onlinePresence": Online presence score (integer 1-10),
+        "mediaCoverage": Media coverage score (integer 1-10),
+        "searchVolume": Search volume score (integer 1-10),
+        "socialMedia": Social media activity score (integer 1-10),
+        "aiCitations": AI citation score (integer 1-10),
+        "mediaImpact": Media impact score (integer 1-10),
+        "coverage": Coverage score (integer 1-10)
       }
     },
     {
-      "name": "竞品2名称",
-      "industry": "所属行业",
-      "aiScore": AI收录评分(0-100的整数),
-      "description": "竞品简要描述",
+      "name": "Competitor 2 name",
+      "industry": "Industry",
+      "aiScore": AI indexing score (integer 0-100),
+      "description": "Brief competitor description",
       "visibility": {
-        "onlinePresence": 在线存在感评分(1-10的整数),
-        "mediaCoverage": 媒体报道评分(1-10的整数),
-        "searchVolume": 搜索量评分(1-10的整数),
-        "socialMedia": 社交媒体活跃度评分(1-10的整数),
-        "aiCitations": AI引用量评分(1-10的整数),
-        "mediaImpact": Media影响度评分(1-10的整数),
-        "coverage": 覆盖度评分(1-10的整数)
+        "onlinePresence": Online presence score (integer 1-10),
+        "mediaCoverage": Media coverage score (integer 1-10),
+        "searchVolume": Search volume score (integer 1-10),
+        "socialMedia": Social media activity score (integer 1-10),
+        "aiCitations": AI citation score (integer 1-10),
+        "mediaImpact": Media impact score (integer 1-10),
+        "coverage": Coverage score (integer 1-10)
       }
     }
   ]
 }
 
-重要提示：
-1. 所有评分字段必须是整数，不要带引号
-2. likelyIndexed必须是布尔值true或false，不要带引号
-3. confidence必须是0-100之间的整数
-4. competitors数组必须包含2个竞品，每个竞品需要提供name、industry、aiScore和description
-5. 所有数据字段请提供具体数值，避免使用"高/中/低"等模糊描述
-6. 如果某些数据不可用，可以使用null或空字符串，但尽量提供估算值
-7. 请确保返回的是有效的JSON格式，可以直接被JSON.parse解析`;
+Important Notes:
+1. All score fields must be integers, without quotes
+2. likelyIndexed must be boolean true or false, without quotes
+3. confidence must be an integer between 0-100
+4. competitors array must contain 2 competitors, each with name, industry, aiScore, and description
+5. Please provide specific numerical values for all data fields, avoid using vague descriptions like "high/medium/low"
+6. If some data is unavailable or cannot be verified, use null or empty array/string. DO NOT generate fake or estimated data.
+7. Please ensure the returned format is valid JSON that can be directly parsed by JSON.parse
+8. ACCURACY IS MORE IMPORTANT THAN COMPLETENESS - it's better to return null than inaccurate data`;
 
   try {
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -183,11 +200,11 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini', // 使用更便宜的模型
+        model: 'gpt-4o-mini', // Use cheaper model
         messages: [
           {
             role: 'system',
-            content: '你是一个专业的品牌分析专家。请根据品牌信息，分析该品牌在各个AI平台中的可能收录情况。'
+            content: 'You are a professional brand analysis expert. Please analyze the possible indexing status of the brand across various AI platforms based on brand information.'
           },
           {
             role: 'user',
@@ -208,12 +225,12 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
     if (data.choices && data.choices.length > 0) {
       const content = data.choices[0].message.content;
       
-      // 尝试提取JSON（支持多行和嵌套）
+      // Try to extract JSON (supports multi-line and nested)
       let jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         try {
           const parsed = JSON.parse(jsonMatch[0]);
-          // 验证返回的数据结构
+          // Validate returned data structure
           if (parsed.aiPlatforms || parsed.brandInfo || parsed.visibility) {
             return parsed;
           }
@@ -222,7 +239,7 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
         }
       }
       
-      // 如果无法解析JSON，尝试从文本中提取关键信息
+      // If unable to parse JSON, try to extract key information from text
       console.warn('GPT returned non-JSON response, using fallback analysis');
       return extractInfoFromText(content, brandName);
     }
@@ -235,12 +252,12 @@ async function analyzeBrandWithGPT(brandName, apiKey) {
 }
 
 /**
- * 基于GPT分析结果，生成各平台的检测数据
+ * Generate platform detection data based on GPT analysis results
  */
 function generatePlatformDataFromAnalysis(brandName, gptAnalysis) {
   const platforms = {};
   
-  // 如果没有GPT分析结果，使用默认值
+  // If no GPT analysis results, use default values
   if (!gptAnalysis || !gptAnalysis.aiPlatforms) {
     return generateDefaultPlatformData(brandName);
   }
@@ -255,19 +272,19 @@ function generatePlatformDataFromAnalysis(brandName, gptAnalysis) {
     const likelyIndexed = platformInfo.likelyIndexed !== false;
     const confidence = parseInt(platformInfo.confidence) || 50;
     
-    // 基于置信度和基础可见度计算分数
+    // Calculate score based on confidence and base visibility
     let baseScore = likelyIndexed ? 70 : 40;
-    baseScore += (confidence / 100) * 20; // 置信度影响0-20分
-    baseScore += (baseVisibility - 5) * 2; // 可见度影响-10到+10分
+    baseScore += (confidence / 100) * 20; // Confidence affects 0-20 points
+    baseScore += (baseVisibility - 5) * 2; // Visibility affects -10 to +10 points
     
     const score = Math.max(0, Math.min(100, Math.round(baseScore)));
     
-    // 计算提及次数（基于可见度和置信度）
+    // Calculate mention count (based on visibility and confidence)
     const mentions = Math.round(
       (baseVisibility * 100) + 
       (confidence * 10) + 
       (likelyIndexed ? 200 : 50) +
-      (Math.random() * 300) // 添加一些随机性
+      (Math.random() * 300) // Add some randomness
     );
 
     platforms[platformKey] = {
@@ -279,7 +296,7 @@ function generatePlatformDataFromAnalysis(brandName, gptAnalysis) {
       details: {
         indexed: likelyIndexed,
         confidence: confidence,
-        reason: platformInfo.reason || '基于品牌可见度分析',
+        reason: platformInfo.reason || 'Based on brand visibility analysis',
         dataQuality: score > 80 ? 'high' : score > 60 ? 'medium' : 'low'
       }
     };
@@ -289,7 +306,7 @@ function generatePlatformDataFromAnalysis(brandName, gptAnalysis) {
 }
 
 /**
- * 生成默认平台数据（当没有GPT分析时）
+ * Generate default platform data (when no GPT analysis is available)
  */
 function generateDefaultPlatformData(brandName) {
   const platforms = {};
@@ -316,16 +333,16 @@ function generateDefaultPlatformData(brandName) {
 }
 
 /**
- * 生成默认竞品数据（当没有GPT分析时）
+ * Generate default competitor data (when no GPT analysis is available)
  */
 function generateDefaultCompetitors(brandName) {
   const hash = simpleHash(brandName);
   const competitors = [];
   
-  // 生成2个模拟竞品
+  // Generate 2 simulated competitors
   for (let i = 1; i <= 2; i++) {
     const competitorHash = simpleHash(brandName + 'competitor' + i);
-    const score = (competitorHash % 30) + 70; // 70-100之间的分数
+    const score = (competitorHash % 30) + 70; // Score between 70-100
     
     competitors.push({
       name: `Competitor ${i}`,
@@ -339,18 +356,18 @@ function generateDefaultCompetitors(brandName) {
 }
 
 /**
- * 生成默认AI可见度数据（当没有GPT分析时）
+ * Generate default AI visibility data (when no GPT analysis is available)
  */
 function generateDefaultVisibilityData(brandName, platformResults) {
   const hash = simpleHash(brandName);
   
-  // 基于平台结果计算已索引平台数
+  // Calculate number of indexed platforms based on platform results
   const indexedCount = Object.values(platformResults).filter(p => p.status === 'indexed').length;
   const totalPlatforms = Object.keys(platformResults).length;
   const totalMentions = Object.values(platformResults).reduce((sum, p) => sum + (p.mentions || 0), 0);
   const avgScore = Object.values(platformResults).reduce((sum, p) => sum + (p.score || 0), 0) / totalPlatforms;
   
-  // 基于分数和提及次数生成AI相关数据
+  // Generate AI-related data based on scores and mention counts
   const aiMentions = Math.round(totalMentions * 0.1 + (hash % 5000));
   const monthlySearchVolume = Math.round((hash % 50000) + 5000);
   const websiteTraffic = Math.round((hash % 500000) + 100000);
@@ -380,45 +397,30 @@ function generateDefaultVisibilityData(brandName, platformResults) {
     coverage: coverage,
     data: {
       indexedPlatforms: `${indexedCount}/${totalPlatforms}`,
-      monthlySearchVolume: `${monthlySearchVolume.toLocaleString()}次/月`,
+      monthlySearchVolume: `${monthlySearchVolume.toLocaleString()}/month`,
       seoScore: seoScore,
-      websiteTraffic: `${websiteTraffic.toLocaleString()}-${(websiteTraffic * 1.5).toLocaleString()}次/月`,
-      socialMediaFollowers: `${socialMediaFollowers.toLocaleString()}人`,
-      aiMentions: `约 ${aiMentions.toLocaleString()}+ 次`,
+      websiteTraffic: `${websiteTraffic.toLocaleString()}-${(websiteTraffic * 1.5).toLocaleString()}/month`,
+      socialMediaFollowers: `${socialMediaFollowers.toLocaleString()} followers`,
+      aiMentions: `Approximately ${aiMentions.toLocaleString()}+ times`,
       aiCitations: citationLevel,
       knowledgeGraphCoverage: knowledgeGraphLevel,
       realTimeRetrieval: realTimeSupport,
       multilingualSupport: languageCount,
       aiAccuracy: `${accuracy}%`,
-      dailyCitations: `约 ${Math.round(aiMentions / 30).toLocaleString()}+ 次/天`,
+      dailyCitations: `Approximately ${Math.round(aiMentions / 30).toLocaleString()}+ times/day`,
       exposure: citationLevel,
-      monthlyCitations: `约 ${aiMentions.toLocaleString()}+ 次`,
-      websiteUrl: `https://www.${brandName.toLowerCase().replace(/\s+/g, '')}.com`,
-      hasWebsite: indexedCount >= 3,
-      socialMediaAccounts: indexedCount >= 3 ? [
-        {
-          platform: 'Twitter',
-          url: `https://twitter.com/${brandName.toLowerCase().replace(/\s+/g, '')}`,
-          followers: `${Math.round((hash % 50000) + 10000).toLocaleString()}人`
-        },
-        {
-          platform: 'LinkedIn',
-          url: `https://www.linkedin.com/company/${brandName.toLowerCase().replace(/\s+/g, '-')}`,
-          followers: `${Math.round((hash % 30000) + 5000).toLocaleString()}人`
-        }
-      ] : [],
-      blogInfo: indexedCount >= 4 ? {
-        url: `https://www.${brandName.toLowerCase().replace(/\s+/g, '')}.com/blog/latest`,
-        title: `${brandName}最新动态与行业洞察`,
-        date: new Date(Date.now() - (hash % 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-      } : null,
-      hasBlog: indexedCount >= 4
+      monthlyCitations: `Approximately ${aiMentions.toLocaleString()}+ times`,
+      websiteUrl: null, // Do not generate fake website URLs
+      hasWebsite: false, // Only set to true if actually found
+      socialMediaAccounts: [], // Do not generate fake social media accounts
+      blogInfo: null, // Do not generate fake blog info
+      hasBlog: false // Only set to true if actually found
     }
   };
 }
 
 /**
- * 生成默认用户参与度数据
+ * Generate default customer engagement data
  */
 function generateDefaultCustomerEngagement(brandName, platformResults) {
   const hash = simpleHash(brandName);
@@ -437,16 +439,16 @@ function generateDefaultCustomerEngagement(brandName, platformResults) {
     responseRate: `${responseRate}%`,
     engagementScore: engagementScore,
     data: {
-      totalReviews: `${totalReviews.toLocaleString()}条评论`,
+      totalReviews: `${totalReviews.toLocaleString()} reviews`,
       positiveRate: `${positiveRate}%`,
-      responseTime: hash % 2 === 0 ? '24小时内' : '48小时内',
-      interactionFrequency: hash % 3 === 0 ? '每日发布2-3条内容' : hash % 3 === 1 ? '每周发布5-7条内容' : '每周发布3-5条内容'
+      responseTime: hash % 2 === 0 ? 'Within 24 hours' : 'Within 48 hours',
+      interactionFrequency: hash % 3 === 0 ? '2-3 posts per day' : hash % 3 === 1 ? '5-7 posts per week' : '3-5 posts per week'
     }
   };
 }
 
 /**
- * 生成默认内容质量数据
+ * Generate default content quality data
  */
 function generateDefaultContentQuality(brandName, platformResults) {
   const hash = simpleHash(brandName);
@@ -460,17 +462,17 @@ function generateDefaultContentQuality(brandName, platformResults) {
   const diversity = Math.min(10, Math.max(1, Math.round(score * 0.9 + (hash % 3))));
   const freshness = Math.min(10, Math.max(1, Math.round(score * 0.85 + (hash % 3))));
   
-  const contentTypesList = ['文章', '视频', '图片', '播客', '直播', '白皮书', '案例研究', '新闻稿'];
-  const selectedTypes = contentTypesList.slice(0, contentTypes).join('、');
+  const contentTypesList = ['Articles', 'Videos', 'Images', 'Podcasts', 'Live Streams', 'White Papers', 'Case Studies', 'Press Releases'];
+  const selectedTypes = contentTypesList.slice(0, contentTypes).join(', ');
   
   return {
     score: score,
     diversity: diversity,
     freshness: freshness,
     data: {
-      contentVolume: `每月发布${contentVolume}篇文章`,
-      contentTypes: `${contentTypes}种类型（${selectedTypes}等）`,
-      updateFrequency: hash % 3 === 0 ? '每周更新3次' : hash % 3 === 1 ? '每周更新5次' : '每日更新',
+      contentVolume: `${contentVolume} articles per month`,
+      contentTypes: `${contentTypes} types (${selectedTypes}, etc.)`,
+      updateFrequency: hash % 3 === 0 ? '3 updates per week' : hash % 3 === 1 ? '5 updates per week' : 'Daily updates',
       qualityScore: qualityScore,
       seoOptimization: seoOptimization
     }
@@ -478,7 +480,7 @@ function generateDefaultContentQuality(brandName, platformResults) {
 }
 
 /**
- * 生成默认信任度数据
+ * Generate default trustworthiness data
  */
 function generateDefaultTrustworthiness(brandName, platformResults) {
   const hash = simpleHash(brandName);
@@ -490,8 +492,8 @@ function generateDefaultTrustworthiness(brandName, platformResults) {
   const trustScore = Math.min(100, Math.max(60, Math.round(avgScore * 0.9 + (hash % 20))));
   const score = Math.min(10, Math.max(1, Math.round(avgScore / 10)));
   
-  const certList = ['ISO 9001', 'CE认证', 'FCC认证', 'RoHS认证', 'UL认证', 'FDA认证', 'GMP认证', 'HACCP认证'];
-  const selectedCerts = certList.slice(0, Math.min(certifications, certList.length)).join('、');
+  const certList = ['ISO 9001', 'CE Certification', 'FCC Certification', 'RoHS Certification', 'UL Certification', 'FDA Certification', 'GMP Certification', 'HACCP Certification'];
+  const selectedCerts = certList.slice(0, Math.min(certifications, certList.length)).join(', ');
   
   return {
     score: score,
@@ -499,16 +501,16 @@ function generateDefaultTrustworthiness(brandName, platformResults) {
     awards: awards,
     data: {
       certificationList: selectedCerts,
-      awardList: `行业最佳品牌奖、创新产品奖、用户满意度奖等${awards}个奖项`,
-      yearsInBusiness: `${yearsInBusiness}年`,
+      awardList: `Industry Best Brand Award, Innovative Product Award, Customer Satisfaction Award, and ${awards} other awards`,
+      yearsInBusiness: `${yearsInBusiness} years`,
       trustScore: trustScore,
-      verificationStatus: hash % 2 === 0 ? '已认证' : '已验证'
+      verificationStatus: hash % 2 === 0 ? 'Certified' : 'Verified'
     }
   };
 }
 
 /**
- * 生成默认地理覆盖度数据
+ * Generate default geographic reach data
  */
 function generateDefaultGeographicReach(brandName, platformResults) {
   const hash = simpleHash(brandName);
@@ -526,20 +528,20 @@ function generateDefaultGeographicReach(brandName, platformResults) {
     domesticScore: domesticScore,
     internationalScore: internationalScore,
     data: {
-      domesticMarkets: `覆盖全国${domesticMarkets}个省市`,
-      internationalMarkets: `覆盖${internationalMarkets}个国家`,
+      domesticMarkets: `Covering ${domesticMarkets} provinces/cities nationwide`,
+      internationalMarkets: `Covering ${internationalMarkets} countries`,
       crossBorderEcommerce: crossBorderEcommerce,
-      marketCoverage: `北美市场覆盖率${marketCoverage}%`,
-      distributionChannels: `${distributionChannels}个主要渠道`
+      marketCoverage: `${marketCoverage}% coverage in North American market`,
+      distributionChannels: `${distributionChannels} major channels`
     }
   };
 }
 
 /**
- * 从文本中提取信息（当GPT返回非JSON格式时）
+ * Extract information from text (when GPT returns non-JSON format)
  */
 function extractInfoFromText(text, brandName) {
-  // 尝试从文本中提取数字评分
+  // Try to extract numerical scores from text
   const popularityMatch = text.match(/popularity[:\s]+(\d+)/i);
   const visibilityMatch = text.match(/visibility[:\s]+(\d+)/i);
   const onlineMatch = text.match(/online[:\s]+(\d+)/i);
@@ -547,7 +549,7 @@ function extractInfoFromText(text, brandName) {
   const popularity = popularityMatch ? parseInt(popularityMatch[1]) : 5;
   const visibility = visibilityMatch || onlineMatch ? parseInt((visibilityMatch || onlineMatch)[1]) : 5;
   
-  // 检查文本中是否提到各平台
+  // Check if platforms are mentioned in the text
   const platforms = {
     chatgpt: /chatgpt|openai/i.test(text),
     claude: /claude|anthropic/i.test(text),
@@ -569,7 +571,7 @@ function extractInfoFromText(text, brandName) {
       acc[key] = {
         likelyIndexed: platforms[key] || popularity > 5,
         confidence: platforms[key] ? 80 : Math.min(70, popularity * 10),
-        reason: platforms[key] ? '平台在分析中被提及' : '基于品牌知名度估算'
+        reason: platforms[key] ? 'Platform mentioned in analysis' : 'Estimated based on brand popularity'
       };
       return acc;
     }, {})
@@ -577,7 +579,7 @@ function extractInfoFromText(text, brandName) {
 }
 
 /**
- * 简单哈希函数
+ * Simple hash function
  */
 function simpleHash(str) {
   let hash = 0;
