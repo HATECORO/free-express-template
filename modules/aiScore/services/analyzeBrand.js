@@ -80,9 +80,11 @@ const analyzeBrand = async (req, res, next) => {
     if (!quotaCheckResult.canUse) {
       console.log('[AnalyzeBrand] Quota check failed, returning 403:', quotaCheckResult);
       return _res['403'](res, 'api.analysis.quota_exceeded', {
-        message: quotaCheckResult.message,
-        remainingQuota: quotaCheckResult.remainingQuota,
-        isLoggedIn: quotaCheckResult.isLoggedIn || false
+        data: {
+          message: quotaCheckResult.message,
+          remainingQuota: quotaCheckResult.remainingQuota,
+          isLoggedIn: quotaCheckResult.isLoggedIn || false
+        }
       });
     }
     

@@ -279,7 +279,23 @@ const createAnalysisRecord = async (recordData) => {
  */
 const getUserAnalysisRecords = async (userId, limit = 10, offset = 0) => {
   try {
-    const records = await queryMysql(mysql.analysisRecord.findByUserId, [userId, limit, offset]);
+    // 确保 limit 和 offset 是整数类型（MySQL 要求）
+    const limitInt = parseInt(limit, 10) || 10;
+    const offsetInt = parseInt(offset, 10) || 0;
+    const userIdInt = parseInt(userId, 10);
+    
+    if (isNaN(userIdInt)) {
+      throw new Error('Invalid user ID');
+    }
+    
+    // MySQL2 对 LIMIT 和 OFFSET 的参数绑定可能有问题，使用字符串拼接（已验证为整数）
+    // 注意：这里 limitInt 和 offsetInt 已经验证为整数，不会有 SQL 注入风险
+    const query = `SELECT * FROM analysis_records 
+                   WHERE user_id = ? 
+                   ORDER BY created_at DESC 
+                   LIMIT ${limitInt} OFFSET ${offsetInt}`;
+    
+    const records = await queryMysql(query, [userIdInt]);
     return records || [];
   } catch (error) {
     console.error('Get user analysis records error:', error);

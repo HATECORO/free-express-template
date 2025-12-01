@@ -58,6 +58,26 @@ hbs.registerHelper('substring', function(str, start, end) {
   return str.substring(start, end);
 });
 
+hbs.registerHelper('formatDate', function(dateString) {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+});
+
+hbs.registerHelper('add', function(a, b) {
+  return parseInt(a, 10) + parseInt(b, 10);
+});
+
+hbs.registerHelper('subtract', function(a, b) {
+  return parseInt(a, 10) - parseInt(b, 10);
+});
+
 // 创建日志文件
 const logDirectory = path.join(__dirname, 'logs');
 fs.mkdirSync(logDirectory, { recursive: true });

@@ -105,7 +105,7 @@ class OpenAIAdapter extends BaseAIAdapter {
 
     console.log(`=== ${this.isAzure ? 'Azure OpenAI' : 'OpenAI'} API Response ===`);
     console.log(`Status: ${response.status} ${response.statusText}`);
-    
+
     const data = await response.json();
     console.log(`Response Data:`, JSON.stringify(data, null, 2));
 

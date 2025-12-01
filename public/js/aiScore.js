@@ -93,6 +93,13 @@ export default class AIScore {
     this.guestQuotaUsed = sessionStorage.getItem('guest_quota_used') === 'true' || 
                           localStorage.getItem('guest_quota_used') === 'true';
     
+    console.log('[AIScore] Initialized:', {
+      guestQuotaUsed: this.guestQuotaUsed,
+      sessionStorage: sessionStorage.getItem('guest_quota_used'),
+      localStorage: localStorage.getItem('guest_quota_used'),
+      hasToken: !!(localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token'))
+    });
+    
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
@@ -105,17 +112,34 @@ export default class AIScore {
       // Check if user is logged in
       const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
       
-      // If user is not logged in, check if guest quota was used
+      console.log('[AIScore] Form submit:', {
+        brandName: brandName,
+        hasToken: !!token,
+        guestQuotaUsed: this.guestQuotaUsed,
+        sessionStorage: sessionStorage.getItem('guest_quota_used'),
+        localStorage: localStorage.getItem('guest_quota_used')
+      });
+      
+      // IMPORTANT: We let the backend decide the quota, not the frontend
+      // The frontend will only check guest_quota_used AFTER receiving a 403 response from backend
+      // This ensures unauthenticated users can always call the API at least once (same as logged-in users)
+      // The backend will check quota based on IP+UserAgent and return 403 if exceeded
+      
+      // Optional: Check guest_quota_used to avoid unnecessary API calls (but this should not block the first call)
+      // Only check if we're sure the quota was used (from a previous 403 response)
       if (!token) {
-        // Check both sessionStorage and localStorage for guest quota status
         const guestQuotaUsed = sessionStorage.getItem('guest_quota_used') === 'true' || 
                                localStorage.getItem('guest_quota_used') === 'true';
         
         if (guestQuotaUsed) {
-          this.showQuotaExceededModal(false, 'You have reached the free analysis limit. Please login or register to get more uses.');
-          return;
+          console.log('[AIScore] Guest quota was marked as used, but still calling API to let backend verify...');
+          // We still call the API to let the backend verify the quota
+          // The backend is the source of truth for quota checking
+          // This ensures consistency even if localStorage/sessionStorage is cleared or manipulated
         }
       }
+      
+      console.log('[AIScore] Proceeding with API call...');
       
       // Show loading state
       this.showLoading();
@@ -147,8 +171,14 @@ export default class AIScore {
       } catch (error) {
         console.error('Analysis error:', error);
         
+        // Hide results section if it was shown
+        const resultsSection = document.getElementById('resultsSection');
+        if (resultsSection) {
+          resultsSection.style.display = 'none';
+        }
+        
         // Check if it's a quota exceeded error
-        const isQuotaError = error.message && (error.message.includes('quota') || error.message.includes('limit') || error.message.includes('Analysis quota exceeded'));
+        const isQuotaError = error.message && (error.message.includes('quota') || error.message.includes('limit') || error.message.includes('Analysis quota exceeded') || error.message.includes('free analysis limit'));
         
         if (isQuotaError) {
           // If user is not logged in and got quota error, mark as used
@@ -157,8 +187,9 @@ export default class AIScore {
             sessionStorage.setItem('guest_quota_used', 'true');
             localStorage.setItem('guest_quota_used', 'true'); // Also store in localStorage for persistence
           }
-          // Don't show generic error message if quota modal was already shown
-          // The showQuotaExceededModal was called in analyzeBrand method
+          // The showQuotaExceededModal was already called in analyzeBrand method
+          // But make sure it's visible and results are hidden
+          console.log('[AIScore] Quota error handled, modal should be visible');
         } else {
           // Only show generic error for non-quota errors
           this.showError(error.message || this.t.analysisFailed);
@@ -207,6 +238,12 @@ export default class AIScore {
       // Get token from localStorage if user is logged in
       const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
       
+      console.log('[AIScore] analyzeBrand called:', {
+        brandName: brandName,
+        hasToken: !!token,
+        tokenLength: token ? token.length : 0
+      });
+      
       // Prepare headers
       const headers = {
         'Content-Type': 'application/json'
@@ -219,19 +256,62 @@ export default class AIScore {
         headers['Authorization'] = `Bearer ${token}`;
       }
       
+      console.log('[AIScore] Making API request:', {
+        url: '/api/ai-score/analyze',
+        method: 'POST',
+        hasToken: !!token,
+        headers: Object.keys(headers)
+      });
+      
       const response = await fetch('/api/ai-score/analyze', {
         method: 'POST',
         headers: headers,
         body: JSON.stringify({ brandName: brandName })
       });
+      
+      console.log('[AIScore] API response received:', {
+        status: response.status,
+        ok: response.ok,
+        statusText: response.statusText
+      });
 
       const result = await response.json();
       
+      console.log('[AIScore] API response result:', {
+        code: result.code,
+        msg: result.msg,
+        hasData: !!result.data,
+        data: result.data
+      });
+      
       if (!response.ok || result.code !== 200) {
         // Check if it's a quota exceeded error
-        if (result.code === 403 && result.data && result.data.isLoggedIn !== undefined) {
-          const isLoggedIn = result.data.isLoggedIn;
-          const errorMessage = result.data.message || result.msg;
+        // Check by code 403 and message containing "quota" or "limit"
+        const isQuotaError = result.code === 403 && (
+          (result.msg && (result.msg.toLowerCase().includes('quota') || result.msg.toLowerCase().includes('limit'))) ||
+          (result.data && result.data.isLoggedIn !== undefined)
+        );
+        
+        if (isQuotaError) {
+          // Extract isLoggedIn from data or infer from token
+          const isLoggedIn = result.data && result.data.isLoggedIn !== undefined 
+            ? result.data.isLoggedIn 
+            : !!token;
+          const errorMessage = (result.data && result.data.message) || result.msg || 'Analysis quota exceeded';
+          
+          console.log('[AIScore] Quota exceeded error detected:', {
+            isLoggedIn: isLoggedIn,
+            message: errorMessage,
+            resultCode: result.code,
+            hasToken: !!token,
+            resultData: result.data
+          });
+          
+          // Hide results section if it was shown
+          const resultsSection = document.getElementById('resultsSection');
+          if (resultsSection) {
+            resultsSection.style.display = 'none';
+          }
           
           // If user is not logged in and got quota error, mark guest quota as used
           if (!token && !isLoggedIn) {
@@ -244,6 +324,13 @@ export default class AIScore {
           this.showQuotaExceededModal(isLoggedIn, errorMessage);
           throw new Error(errorMessage);
         }
+        
+        // For other errors, also hide results section
+        const resultsSection = document.getElementById('resultsSection');
+        if (resultsSection) {
+          resultsSection.style.display = 'none';
+        }
+        
         throw new Error(result.msg || this.t.analysisFailed);
       }
       

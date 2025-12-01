@@ -132,15 +132,26 @@ const _res = {
    * 返回禁止访问响应 (403)
    * @param {Object} res - Express响应对象
    * @param {string} [msgKey=null] - 消息国际化键，若为null则自动选择
-   * @param {Object} [params={}] - 消息参数
+   * @param {Object} [params={}] - 消息参数（如果包含 data 字段，会作为响应数据返回）
    */
-  '403': (res, msgKey = null, params = {}) => _formatResponse({
-    res,
-    code: 403,
-    data: null,
-    msgKey,
-    params
-  }),
+  '403': (res, msgKey = null, params = {}) => {
+    // 如果 params 中包含 data 字段，将其作为响应数据
+    // 否则将 params 作为翻译参数，data 为 null
+    const hasData = params && typeof params === 'object' && 'data' in params;
+    const responseData = hasData ? params.data : null;
+    const translationParams = hasData ? { ...params } : params;
+    if (hasData) {
+      delete translationParams.data;
+    }
+    
+    return _formatResponse({
+      res,
+      code: 403,
+      data: responseData || (params && params.isLoggedIn !== undefined ? params : null),
+      msgKey,
+      params: translationParams
+    });
+  },
   
   /**
    * 返回资源不存在响应 (404)

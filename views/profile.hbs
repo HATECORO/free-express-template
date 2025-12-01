@@ -1,0 +1,333 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <h1 class="profile-title">My Analysis Records</h1>
+    <p class="profile-subtitle">View your brand analysis history</p>
+  </div>
+
+  <div class="profile-content">
+    {{#if records.length}}
+      <div class="records-list">
+        {{#each records}}
+          <div class="record-card" data-record-id="{{this.id}}">
+            <div class="record-header">
+              <h3 class="record-brand-name">{{this.brandName}}</h3>
+              <div class="record-meta">
+                <span class="record-date">{{formatDate this.createdAt}}</span>
+                <span class="record-status status-{{this.status}}">{{this.status}}</span>
+              </div>
+            </div>
+            <div class="record-body">
+              <div class="record-score">
+                <div class="score-label">Overall Score</div>
+                <div class="score-value-large">{{#if this.overallScore}}{{this.overallScore}}{{else}}N/A{{/if}}</div>
+              </div>
+              <div class="record-info">
+                <div class="info-item">
+                  <span class="info-label">Method:</span>
+                  <span class="info-value">{{this.analysisMethod}}</span>
+                </div>
+                {{#if this.aiProvider}}
+                <div class="info-item">
+                  <span class="info-label">AI Provider:</span>
+                  <span class="info-value">{{this.aiProvider}}</span>
+                </div>
+                {{/if}}
+                {{#if this.responseTimeMs}}
+                <div class="info-item">
+                  <span class="info-label">Response Time:</span>
+                  <span class="info-value">{{this.responseTimeMs}}ms</span>
+                </div>
+                {{/if}}
+              </div>
+            </div>
+            <div class="record-footer">
+              <a href="/profile/detail/{{this.id}}" class="btn-view-detail">View Details</a>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+
+      {{#if pagination.totalPages}}
+      <div class="pagination">
+        {{#if pagination.hasPrev}}
+          <a href="/profile?page={{subtract pagination.currentPage 1}}" class="pagination-btn">Previous</a>
+        {{else}}
+          <span class="pagination-btn disabled">Previous</span>
+        {{/if}}
+        
+        <span class="pagination-info">
+          Page {{pagination.currentPage}} of {{pagination.totalPages}} ({{pagination.totalCount}} total)
+        </span>
+        
+        {{#if pagination.hasNext}}
+          <a href="/profile?page={{add pagination.currentPage 1}}" class="pagination-btn">Next</a>
+        {{else}}
+          <span class="pagination-btn disabled">Next</span>
+        {{/if}}
+      </div>
+      {{/if}}
+    {{else}}
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3 class="empty-title">No Analysis Records</h3>
+        <p class="empty-message">You haven't analyzed any brands yet. Start by analyzing a brand on the home page!</p>
+        <a href="/" class="btn-primary">Go to Home</a>
+      </div>
+    {{/if}}
+  </div>
+</div>
+
+<style>
+  .profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .profile-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .profile-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+  }
+
+  .profile-subtitle {
+    font-size: 1.1rem;
+    color: #666;
+  }
+
+  .records-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .record-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .record-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .record-brand-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .record-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .record-date {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .record-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .status-success {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .status-failed {
+    background: #ffebee;
+    color: #c62828;
+  }
+
+  .status-error {
+    background: #fff3e0;
+    color: #e65100;
+  }
+
+  .record-body {
+    margin-bottom: 1rem;
+  }
+
+  .record-score {
+    text-align: center;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .score-label {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+  }
+
+  .score-value-large {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  .record-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+
+  .info-label {
+    color: #666;
+    font-weight: 500;
+  }
+
+  .info-value {
+    color: #1a1a1a;
+  }
+
+  .record-footer {
+    padding-top: 1rem;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .btn-view-detail {
+    display: inline-block;
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    background: #007bff;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-view-detail:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1rem;
+  }
+
+  .pagination-btn {
+    padding: 0.5rem 1rem;
+    background: #007bff;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .pagination-btn:hover:not(.disabled) {
+    background: #0056b3;
+  }
+
+  .pagination-btn.disabled {
+    background: #e0e0e0;
+    color: #999;
+    cursor: not-allowed;
+  }
+
+  .pagination-info {
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-message {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 2rem;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    background: #007bff;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 768px) {
+    .records-list {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-title {
+      font-size: 2rem;
+    }
+
+    .pagination {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+</style>
+
+

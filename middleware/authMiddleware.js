@@ -4,21 +4,33 @@ const { _res } = require('./errorHandler');
 /**
  * 认证中间件（强制认证）
  * 验证JWT token并将用户信息添加到req.user
- * 如果没有token或token无效，返回401错误
+ * 如果没有token或token无效，返回401错误（API）或重定向到登录页（页面路由）
  */
 const authMiddleware = (req, res, next) => {
   try {
-    // 从header中获取token（支持x-token和Authorization Bearer两种方式）
-    const token = req.headers['x-token'] || 
-                  (req.headers['authorization'] && req.headers['authorization'].replace('Bearer ', ''));
+    // 从多个来源获取token：cookie、header（支持x-token和Authorization Bearer两种方式）
+    const tokenFromCookie = req.cookies?.auth_token;
+    const tokenFromHeader = req.headers['x-token'] || 
+                          (req.headers['authorization'] && req.headers['authorization'].replace(/^Bearer\s+/i, ''));
+    const token = tokenFromCookie || tokenFromHeader;
     
     if (!token) {
-      return _res['401'](res, 'api.auth.no_token');
+      // 如果是API请求，返回401错误
+      if (req.path.startsWith('/api/')) {
+        return _res['401'](res, 'api.auth.no_token');
+      }
+      // 如果是页面请求，重定向到登录页
+      return res.redirect('/login?redirect=' + encodeURIComponent(req.originalUrl));
     }
     
     const decoded = verifyToken(token);
     if (!decoded) {
-      return _res['401'](res, 'api.auth.invalid_token');
+      // 如果是API请求，返回401错误
+      if (req.path.startsWith('/api/')) {
+        return _res['401'](res, 'api.auth.invalid_token');
+      }
+      // 如果是页面请求，重定向到登录页
+      return res.redirect('/login?redirect=' + encodeURIComponent(req.originalUrl));
     }
 
     // 将用户信息添加到请求对象
@@ -26,7 +38,12 @@ const authMiddleware = (req, res, next) => {
     next();
   } catch (error) {
     console.error('Auth middleware error:', error);
-    return _res['401'](res, 'api.auth.auth_failed');
+    // 如果是API请求，返回401错误
+    if (req.path.startsWith('/api/')) {
+      return _res['401'](res, 'api.auth.auth_failed');
+    }
+    // 如果是页面请求，重定向到登录页
+    return res.redirect('/login?redirect=' + encodeURIComponent(req.originalUrl));
   }
 };
 

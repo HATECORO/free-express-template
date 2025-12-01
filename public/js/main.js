@@ -14,6 +14,9 @@ class Globle {
     } else if (window.location.pathname === '/login' || window.location.pathname === '/register') {
       // 初始化认证模块
       this.auth = new Auth()
+    } else if (window.location.pathname.startsWith('/profile')) {
+      // 个人中心页面（包括详情页）需要初始化AI评分模块来渲染保存的数据
+      this.aiScore = new AIScore()
     } else {
       // 初始化AI评分模块
       this.aiScore = new AIScore()

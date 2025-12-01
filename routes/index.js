@@ -9,6 +9,7 @@ router.use('/api/shopify-client', require('../modules/shopifyClient/routes'));
 router.use('/api/lottery', require('../modules/lottery/routes'));
 router.use('/api/ai-score', require('../modules/aiScore/routes'));
 router.use('/api/contact', require('../modules/contact/routes'));
+router.use('/profile', require('../modules/profile/routes'));
 
 router.use('/apidoc', require('./apidoc'));
 router.use('/api/logs', require('./logs'));
