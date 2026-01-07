@@ -29,8 +29,6 @@ RUN npm run build-doc || true
 # 创建日志目录
 RUN mkdir -p logs
 
-# 暴露端口
-EXPOSE 3010
 
 # 设置非敏感的环境变量默认值
 # 注意：敏感信息（数据库密码、JWT密钥等）应该通过 .env.production 文件配置
