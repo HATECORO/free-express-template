@@ -32,21 +32,10 @@ RUN mkdir -p logs
 # 暴露端口
 EXPOSE 3010
 
-# 设置环境变量默认值
-
-MYSQL_HOST=172.20.112.58
-MYSQL_DATABASE=us_node_t
-MYSQL_USERNAME=probcstoreapi
-MYSQL_PASSWORD=probc@$911F
-MYSQL_PORT=3306
-JWT_KEY=production
-# 白名单域名配置 (用逗号分隔)
-WHITELIST_DOMAINS=aiscore.sodacar.com
-# 是否启用白名单验证 (true/false)
-WHITELIST_ENABLED=true
-
-DEVICE_VERIFICATION_ENABLED=true
-NODE_ENV=production
+# 设置非敏感的环境变量默认值
+# 注意：敏感信息（数据库密码、JWT密钥等）应该通过 .env.production 文件配置
+ENV NODE_ENV=production
+ENV PORT=3010
 
 # 健康检查
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
