@@ -55,6 +55,10 @@
       <p class="footer-copyright">
         © <span id="currentYear"></span> AI SCORE. All rights reserved.
       </p>
+      <div class="footer-icp">
+        <p class="footer-icp-item">苏ICP备2021050358号-5</p>
+        <p class="footer-icp-item">苏公网安备32021102003403号</p>
+      </div>
     </div>
     <script>
       document.getElementById('currentYear').textContent = new Date().getFullYear();
@@ -169,6 +173,22 @@
     font-size: 0.875rem;
     color: #6b7280;
     margin: 0;
+  }
+
+  .footer-icp {
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .footer-icp-item {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+    margin-bottom: 12px;
+  }
+
+  .footer-icp-item:last-child {
+    margin-bottom: 0;
   }
 
   @media (max-width: 768px) {
