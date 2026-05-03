@@ -1,7 +1,7 @@
 {
-  "name": "shopify-api-server",
+  "name": "allen-ai-api-server",
   "version": "0.0.0",
-  "description": "Shopify API server — REST API documentation",
-  "title": "shopify-api-server API",
+  "description": "allen-ai-api-server — REST API documentation",
+  "title": "allen-ai-api-server API",
   "url": "http://localhost:3000"
 }
