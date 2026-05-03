@@ -2,10 +2,8 @@ require('./utils/globalAlias');
 const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
-const logger = require('morgan');
-const fs = require('fs');
-//auto log
 const morgan = require('morgan');
+const fs = require('fs');
 const cors = require('cors');
 const { languageMiddleware } = require('./middleware/languageMiddleware');
 const { errorHandler } = require('./middleware/errorHandler');
@@ -28,7 +26,7 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(logger('dev'));
+app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());

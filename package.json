@@ -6,7 +6,7 @@
     "dev": "nodemon bin/www",
     "stage": "node --env-file=.env.staging bin/www-cluster",
     "production": "node --env-file=.env.production bin/www-cluster",
-    "build-doc": "apidoc -i Controller/ -o public/apidoc"
+    "build-doc": "apidoc -i modules/ -i routes/ -o public/apidoc"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -25,6 +25,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.4",
+    "apidoc": "^1.2.0",
     "babel-loader": "^9.1.3",
     "css-loader": "^7.1.2",
     "mini-css-extract-plugin": "^2.9.1",
