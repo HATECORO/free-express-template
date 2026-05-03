@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "webpack & nodemon bin/www & webpack --watch",
+    "dev": "nodemon bin/www",
     "stage": "node --env-file=.env.staging bin/www-cluster",
     "production": "node --env-file=.env.production bin/www-cluster",
     "build-doc": "apidoc -i Controller/ -o public/apidoc"
