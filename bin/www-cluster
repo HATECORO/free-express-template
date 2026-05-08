@@ -8,11 +8,23 @@ const fs = require('fs');
 const path = require('path');
 const cron = require('node-cron');
 
-if (cluster.isMaster) {
-  console.log(`主进程 ${process.pid} 正在运行`);
+if (cluster.isPrimary || cluster.isMaster) {
+  const envWorkersRaw =
+    process.env.CLUSTER_WORKERS || process.env.WEB_CONCURRENCY;
+  const envWorkers = envWorkersRaw ? parseInt(envWorkersRaw, 10) : NaN;
+  const desiredWorkers =
+    Number.isFinite(envWorkers) && envWorkers > 0 ? envWorkers : numCPUs;
+  const envMaxWorkersRaw =
+    process.env.CLUSTER_MAX_WORKERS || process.env.MAX_WORKERS;
+  const envMaxWorkers = envMaxWorkersRaw
+    ? parseInt(envMaxWorkersRaw, 10)
+    : NaN;
+  const maxWorkers =
+    Number.isFinite(envMaxWorkers) && envMaxWorkers > 0 ? envMaxWorkers : 8;
+  const workerCount = Math.min(desiredWorkers, numCPUs, maxWorkers);
 
   // 启动工作进程
-  for (let i = 0; i < numCPUs; i++) {
+  for (let i = 0; i < workerCount; i++) {
     cluster.fork();
   }
 
