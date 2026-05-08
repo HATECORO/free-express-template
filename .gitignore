@@ -13,3 +13,7 @@ stage.session.sql
 cl.session.sql
 pro-gp.session.sql
 .shopify
+
+# env files should stay local
+.env
+.env.*
