@@ -6,7 +6,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: shopify-api-server
+    container_name: free-express-template
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3010}:3010"
