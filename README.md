@@ -6,6 +6,10 @@ If you find this template useful, please **star the repo** and **watch** for upd
 
 An **Express + MySQL + Redis + Handlebars + (optional) Socket.IO** backend template with common middleware (CORS, logging, optional domain whitelist/device verification), a cluster entrypoint, and a modular routing structure.
 
+## License
+
+MIT. See `LICENSE`.
+
 ## Highlights
 
 - **HTTP API**: routes in `routes/`, feature modules in `modules/*/routes`
