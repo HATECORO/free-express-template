@@ -7,57 +7,41 @@
 const DEVICE_VERIFICATION_ENABLED = process.env.DEVICE_VERIFICATION_ENABLED === 'true';
 
 /**
- * Check if User-Agent looks like a real browser/device
+ * Check if User-Agent looks like a real browser/device.
+ * Keep this lenient: iOS in-app WebViews (Facebook/Instagram/WeChat/Gmail)
+ * often omit "Safari" from the UA.
  */
 function isRealDevice(userAgent) {
   if (!userAgent) return false;
-  
-  // Real browsers/devices patterns
-  const realDevicePatterns = [
-    /Mozilla.*Chrome/i,
-    /Mozilla.*Firefox/i,
-    /Mozilla.*Safari/i,
-    /Mozilla.*Edge/i,
-    /Opera/i,
-    /Mobile.*Safari/i,
-    /Android.*Chrome/i,
-    /iPhone.*Safari/i,
-    /iPad.*Safari/i,
-  ];
-  
-  // Check if matches real device patterns
-  const isRealBrowser = realDevicePatterns.some(pattern => pattern.test(userAgent));
-  
-  // Exclude obvious bots/scripts
-  const botPatterns = [
-    /curl/i,
-    /wget/i,
-    /python/i,
-    /node/i,
-    /postman/i,
-    /insomnia/i,
-    /httpie/i,
-    /axios/i,
-    /fetch/i,
-  ];
-  
-  const isBot = botPatterns.some(pattern => pattern.test(userAgent));
-  
-  return isRealBrowser && !isBot;
-}
 
-/**
- * Check if request has basic browser headers
- */
-function hasBrowserHeaders(req) {
-  const headers = req.headers;
-  
-  // More lenient check - only require User-Agent and Accept
-  // Accept-Language might be missing in some legitimate requests
-  return !!(
-    headers['user-agent'] &&
-    headers['accept']
+  const isRealBrowser = (
+    /Mozilla/i.test(userAgent) && (
+      /AppleWebKit/i.test(userAgent) ||
+      /Gecko\//i.test(userAgent) ||
+      /iPhone|iPad|iPod|Android|Mobile/i.test(userAgent) ||
+      /Chrome|Firefox|Safari|Edge|Edg|OPR|Opera|CriOS|FxiOS|EdgiOS|SamsungBrowser/i.test(userAgent)
+    )
   );
+
+  // Only block obvious scripts; avoid generic tokens like "fetch" / "node"
+  const botPatterns = [
+    /^curl\//i,
+    /^wget\//i,
+    /python-requests/i,
+    /python-urllib/i,
+    /^python\//i,
+    /PostmanRuntime/i,
+    /^postman/i,
+    /insomnia/i,
+    /^httpie/i,
+    /^axios\//i,
+    /node-fetch/i,
+    /^Go-http-client/i,
+  ];
+
+  const isBot = botPatterns.some(pattern => pattern.test(userAgent));
+
+  return isRealBrowser && !isBot;
 }
 
 /**
@@ -90,7 +74,6 @@ function deviceVerificationMiddleware(req, res, next) {
   
   const userAgent = req.headers['user-agent'] || '';
   
-  // Check if it's a real device
   if (!isRealDevice(userAgent)) {
     console.log(`[DeviceVerification] Not a real device - User-Agent: ${userAgent}`);
     return res.status(403).json({
@@ -100,24 +83,8 @@ function deviceVerificationMiddleware(req, res, next) {
       userAgent: userAgent
     });
   }
-  
-  // Check if has basic browser headers
-  if (!hasBrowserHeaders(req)) {
-    console.log(`[DeviceVerification] Missing browser headers`);
-    return res.status(403).json({
-      success: false,
-      message: 'Access denied: Browser headers required',
-      code: 'MISSING_BROWSER_HEADERS',
-      missingHeaders: {
-        'user-agent': !!req.headers['user-agent'],
-        'accept': !!req.headers['accept'],
-        'accept-language': !!req.headers['accept-language']
-      }
-    });
-  }
-  
 
   next();
 }
 
-module.exports = deviceVerificationMiddleware; 
+module.exports = deviceVerificationMiddleware;
